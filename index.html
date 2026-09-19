@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StudyFlow — A smart, modern student productivity dashboard designed to manage courses, assignments, study sessions, and daily goals.">
+  <title>StudyFlow — Smart Student Dashboard</title>
+
+  <!-- Google Fonts for Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Top Navigation / Application Header -->
+  <header class="app-header">
+    <div class="app-container">
+      <div class="header-content">
+        <a href="#" class="brand" id="brandLink">
+          <div class="brand-icon-wrapper" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-0.5-.05"/>
+              <path d="M6 6h10"/>
+              <path d="M6 10h7"/>
+              <path d="M2 18h4"/>
+              <circle cx="17" cy="15" r="3"/>
+              <path d="m20 18 2 2"/>
+            </svg>
+          </div>
+          <span class="brand-name">Study<span>Flow</span></span>
+        </a>
+
+        <div class="header-meta">
+          <span class="date-badge" id="currentDate">Today</span>
+          <span class="status-indicator">
+            <span class="status-dot"></span>
+            System Ready
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Content -->
+  <main class="dashboard-main">
+    <div class="app-container">
+      
+      <!-- Welcome Hero Section -->
+      <section class="dashboard-hero" aria-labelledby="dashboardHeading">
+        <span class="greeting-pill" id="greetingTag">Welcome • Ready to Study?</span>
+        <h1 class="dashboard-title" id="dashboardHeading">StudyFlow — Smart Student Dashboard</h1>
+        <p class="dashboard-subtitle">
+          Your centralized workspace to track subjects, organize assignments, focus with timers, and elevate your academic performance.
+        </p>
+      </section>
+
+      <!-- Placeholder Dashboard Grid -->
+      <section class="dashboard-grid" aria-label="Dashboard Overview Widgets">
+        
+        <!-- Module 1: Courses & Classes -->
+        <article class="dashboard-card" id="cardCourses">
+          <div class="card-icon blue" aria-hidden="true">📚</div>
+          <h2 class="card-title">My Courses</h2>
+          <p class="card-description">View active classes, syllabi, lecture timings, and instructor contact details.</p>
+          <div class="placeholder-box">
+            <span>[ Module Placeholder: Course list will appear here ]</span>
+          </div>
+        </article>
+
+        <!-- Module 2: Focus / Study Timer -->
+        <article class="dashboard-card" id="cardTimer">
+          <div class="card-icon violet" aria-hidden="true">⏱️</div>
+          <h2 class="card-title">Study Timer</h2>
+          <p class="card-description">Built-in Pomodoro timer to help structure deep focus intervals and restful breaks.</p>
+          <div class="placeholder-box">
+            <span>[ Module Placeholder: 25m Focus / 5m Break Controls ]</span>
+          </div>
+        </article>
+
+        <!-- Module 3: Tasks & Deadlines -->
+        <article class="dashboard-card" id="cardTasks">
+          <div class="card-icon emerald" aria-hidden="true">📝</div>
+          <h2 class="card-title">Tasks & Deadlines</h2>
+          <p class="card-description">Keep track of upcoming homework, lab submissions, and exam milestones.</p>
+          <div class="placeholder-box">
+            <span>[ Module Placeholder: Task checklist will appear here ]</span>
+          </div>
+        </article>
+
+        <!-- Module 4: Study Analytics -->
+        <article class="dashboard-card" id="cardAnalytics">
+          <div class="card-icon amber" aria-hidden="true">📊</div>
+          <h2 class="card-title">Study Analytics</h2>
+          <p class="card-description">Monitor daily study hours, weekly streaks, and completion rates over time.</p>
+          <div class="placeholder-box">
+            <span>[ Module Placeholder: Productivity graphs will appear here ]</span>
+          </div>
+        </article>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Application Footer -->
+  <footer class="app-footer">
+    <div class="app-container">
+      <div class="footer-content">
+        <p class="footer-brand-note">StudyFlow — Smart Student Dashboard</p>
+        <p class="footer-version-tag">Initial Setup Stage • HTML5 & CSS3 & Vanilla JS</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Core JavaScript Logic -->
+  <script src="js/app.js" defer></script>
+</body>
+</html>
