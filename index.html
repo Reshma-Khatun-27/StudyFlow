@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="StudyFlow — Smart Student Dashboard. Track courses, assignments, study streaks, and academic progress in one unified workspace.">
+  <meta name="description"
+    content="StudyFlow — Smart Student Dashboard. Track courses, assignments, study streaks, and academic progress in one unified workspace.">
   <title>StudyFlow — Smart Student Dashboard</title>
 
   <!-- Favicon -->
@@ -12,34 +14,37 @@
   <!-- Google Fonts for Modern Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
 
   <!-- Core Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
 
   <!-- Backdrop overlay for mobile sidebar drawer -->
   <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
   <div class="app-layout">
-    
+
     <!-- ====================================================================
          1. Left Sidebar Navigation
          ==================================================================== -->
     <aside class="sidebar" id="appSidebar" aria-label="Main Navigation">
-      
+
       <!-- Brand & App Identity -->
       <div class="sidebar-header">
         <div class="brand">
           <div class="brand-icon-wrapper" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-0.5-.05"/>
-              <path d="M6 6h10"/>
-              <path d="M6 10h7"/>
-              <path d="M2 18h4"/>
-              <circle cx="17" cy="15" r="3"/>
-              <path d="m20 18 2 2"/>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-0.5-.05" />
+              <path d="M6 6h10" />
+              <path d="M6 10h7" />
+              <path d="M2 18h4" />
+              <circle cx="17" cy="15" r="3" />
+              <path d="m20 18 2 2" />
             </svg>
           </div>
           <div>
@@ -49,9 +54,10 @@
 
         <!-- Close button on mobile -->
         <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close Sidebar">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
       </div>
@@ -62,22 +68,24 @@
 
         <!-- 1. Dashboard (Active) -->
         <a href="#dashboard" class="nav-item active" id="navDashboard">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect width="7" height="9" x="3" y="3" rx="1"/>
-            <rect width="7" height="5" x="14" y="3" rx="1"/>
-            <rect width="7" height="9" x="14" y="12" rx="1"/>
-            <rect width="7" height="5" x="3" y="16" rx="1"/>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="7" height="9" x="3" y="3" rx="1" />
+            <rect width="7" height="5" x="14" y="3" rx="1" />
+            <rect width="7" height="9" x="14" y="12" rx="1" />
+            <rect width="7" height="5" x="3" y="16" rx="1" />
           </svg>
           <span>Dashboard</span>
         </a>
 
         <!-- 2. Subjects -->
         <a href="#subjects" class="nav-item" id="navSubjects">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-0.5-.05"/>
-            <path d="M6 6h10"/>
-            <path d="M6 10h10"/>
-            <path d="M6 14h6"/>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-0.5-.05" />
+            <path d="M6 6h10" />
+            <path d="M6 10h10" />
+            <path d="M6 14h6" />
           </svg>
           <span>Subjects</span>
           <span class="nav-badge">4</span>
@@ -85,9 +93,10 @@
 
         <!-- 3. Tasks -->
         <a href="#tasks" class="nav-item" id="navTasks">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m9 11 3 3L22 4"/>
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 11 3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
           </svg>
           <span>Tasks</span>
           <span class="nav-badge">5</span>
@@ -95,35 +104,38 @@
 
         <!-- 4. Study Planner -->
         <a href="#planner" class="nav-item" id="navPlanner">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M8 2v4"/>
-            <path d="M16 2v4"/>
-            <rect width="18" height="18" x="3" y="4" rx="2"/>
-            <path d="M3 10h18"/>
-            <path d="M8 14h.01"/>
-            <path d="M12 14h.01"/>
-            <path d="M16 14h.01"/>
-            <path d="M8 18h.01"/>
-            <path d="M12 18h.01"/>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2v4" />
+            <path d="M16 2v4" />
+            <rect width="18" height="18" x="3" y="4" rx="2" />
+            <path d="M3 10h18" />
+            <path d="M8 14h.01" />
+            <path d="M12 14h.01" />
+            <path d="M16 14h.01" />
+            <path d="M8 18h.01" />
+            <path d="M12 18h.01" />
           </svg>
           <span>Study Planner</span>
         </a>
 
         <!-- 5. Focus Timer -->
         <a href="#timer" class="nav-item" id="navTimer">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/>
-            <polyline points="12 6 12 12 16 14"/>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
           </svg>
           <span>Focus Timer</span>
         </a>
 
         <!-- 6. Progress -->
         <a href="#progress" class="nav-item" id="navProgress">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="20" x2="18" y2="10"/>
-            <line x1="12" y1="20" x2="12" y2="4"/>
-            <line x1="6" y1="20" x2="6" y2="14"/>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
           </svg>
           <span>Progress</span>
         </a>
@@ -132,9 +144,11 @@
 
         <!-- 7. Settings -->
         <a href="#settings" class="nav-item" id="navSettings">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
-            <circle cx="12" cy="12" r="3"/>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path
+              d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
           </svg>
           <span>Settings</span>
         </a>
@@ -156,22 +170,24 @@
          2. Main Application Wrapper
          ==================================================================== -->
     <div class="main-wrapper">
-      
+
       <!-- Mobile Topbar with Hamburger Toggle -->
       <div class="mobile-topbar">
         <button type="button" class="hamburger-btn" id="mobileMenuBtn" aria-label="Open Navigation Menu">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="4" y1="12" x2="20" y2="12"/>
-            <line x1="4" y1="6" x2="20" y2="6"/>
-            <line x1="4" y1="18" x2="20" y2="18"/>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="18" x2="20" y2="18" />
           </svg>
         </button>
 
         <div class="brand">
           <div class="brand-icon-wrapper" style="width: 32px; height: 32px;" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-0.5-.05"/>
-              <circle cx="17" cy="15" r="3"/>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-0.5-.05" />
+              <circle cx="17" cy="15" r="3" />
             </svg>
           </div>
           <span class="brand-title" style="font-size: 1.05rem;">Study<span>Flow</span></span>
@@ -182,312 +198,332 @@
 
       <!-- Main Dashboard Content Area -->
       <main class="dashboard-content" id="mainContent">
-        
+
         <!-- View 1: Main Dashboard -->
         <div id="dashboardView" class="app-view active" aria-label="Dashboard View">
 
-        <!-- Top Greeting & Header Bar -->
-        <section class="dashboard-topbar" aria-label="Dashboard Welcome Header">
-          <div class="greeting-text-group">
-            <div class="greeting-pill-wrap">
-              <span class="greeting-pill" id="greetingTag">
-                <span aria-hidden="true">✨</span> Good Morning
-              </span>
-              <span class="current-date-text" id="currentDate">Thursday, Oct 24, 2024</span>
-            </div>
-            <h2 class="greeting-title" id="studentGreeting">Welcome back, Alex! 👋</h2>
-            <p class="greeting-subtitle">Here is your daily study overview. You have 2 high-priority tasks and an exam coming up.</p>
-          </div>
-
-          <div class="dashboard-quick-actions">
-            <div class="date-pill-btn" aria-label="Academic Term">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
-                <line x1="16" y1="2" x2="16" y2="6"/>
-                <line x1="8" y1="2" x2="8" y2="6"/>
-                <line x1="3" y1="10" x2="21" y2="10"/>
-              </svg>
-              <span>Fall Semester • Week 8</span>
-            </div>
-          </div>
-        </section>
-
-        <!-- “Today's Mission” Featured Card -->
-        <section class="mission-card" aria-labelledby="missionHeading">
-          <div class="mission-card-inner">
-            <div class="mission-content">
-              <span class="mission-tag">🎯 Today's Mission</span>
-              <h3 class="mission-title" id="missionHeading">Master Linear Transformations & Finish CS Lab 4</h3>
-              <p class="mission-description">
-                Dedicate 3 focused Pomodoro sessions to Math eigenvalues and submit the Data Structures laboratory submission before 11:59 PM.
-              </p>
-            </div>
-            <div class="mission-action-group">
-              <div class="mission-progress-pill">
-                <div class="mission-progress-label">Mission Progress</div>
-                <div class="mission-progress-val">60% Complete</div>
+          <!-- Top Greeting & Header Bar -->
+          <section class="dashboard-topbar" aria-label="Dashboard Welcome Header">
+            <div class="greeting-text-group">
+              <div class="greeting-pill-wrap">
+                <span class="greeting-pill" id="greetingTag">
+                  <span aria-hidden="true">✨</span> Good Morning
+                </span>
+                <span class="current-date-text" id="currentDate">Thursday, Oct 24, 2024</span>
               </div>
+              <h2 class="greeting-title" id="studentGreeting">Welcome back, Alex! 👋</h2>
+              <p class="greeting-subtitle">Here is your daily study overview. You have 2 high-priority tasks and an exam
+                coming up.</p>
             </div>
-          </div>
-        </section>
 
-        <!-- Metrics Grid (Streak, XP, Study Hours, Overall Progress) -->
-        <section class="metrics-grid" aria-label="Key Academic Metrics">
-          
-          <!-- Card 1: Current Streak -->
-          <article class="metric-card" id="cardStreak">
-            <div class="metric-card-top">
-              <div class="metric-icon-wrap streak" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+            <div class="dashboard-quick-actions">
+              <div class="date-pill-btn" aria-label="Academic Term">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
                 </svg>
+                <span>Fall Semester • Week 8</span>
               </div>
-              <span class="metric-trend-badge positive">🔥 Top 5%</span>
             </div>
-            <div class="metric-title">Current Streak</div>
-            <div class="metric-value-row">
-              <span class="metric-number">12</span>
-              <span class="metric-unit">Days</span>
-            </div>
-            <p class="metric-subtext">Personal best streak this term!</p>
-          </article>
+          </section>
 
-          <!-- Card 2: Total XP -->
-          <article class="metric-card" id="cardXp">
-            <div class="metric-card-top">
-              <div class="metric-icon-wrap xp" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-                </svg>
+          <!-- “Today's Mission” Featured Card -->
+          <section class="mission-card" aria-labelledby="missionHeading">
+            <div class="mission-card-inner">
+              <div class="mission-content">
+                <span class="mission-tag">🎯 Today's Mission</span>
+                <h3 class="mission-title" id="missionHeading">Master Linear Transformations & Finish CS Lab 4</h3>
+                <p class="mission-description">
+                  Dedicate 3 focused Pomodoro sessions to Math eigenvalues and submit the Data Structures laboratory
+                  submission before 11:59 PM.
+                </p>
               </div>
-              <span class="metric-trend-badge neutral">⚡ Level 6</span>
-            </div>
-            <div class="metric-title">Total Earned XP</div>
-            <div class="metric-value-row">
-              <span class="metric-number">2,450</span>
-              <span class="metric-unit">XP</span>
-            </div>
-            <p class="metric-subtext">350 XP needed for Level 7 Scholar</p>
-          </article>
-
-          <!-- Card 3: Weekly Study Hours -->
-          <article class="metric-card" id="cardStudyHours">
-            <div class="metric-card-top">
-              <div class="metric-icon-wrap hours" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"/>
-                  <polyline points="12 6 12 12 16 14"/>
-                </svg>
-              </div>
-              <span class="metric-trend-badge positive">+2.5 hrs</span>
-            </div>
-            <div class="metric-title">Weekly Study Hours</div>
-            <div class="metric-value-row">
-              <span class="metric-number">18.5</span>
-              <span class="metric-unit">/ 25 hrs</span>
-            </div>
-            <div class="metric-progress-track" aria-hidden="true">
-              <div class="metric-progress-fill indigo" style="width: 74%;"></div>
-            </div>
-          </article>
-
-          <!-- Card 4: Overall Progress -->
-          <article class="metric-card" id="cardOverallProgress">
-            <div class="metric-card-top">
-              <div class="metric-icon-wrap progress" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"/>
-                  <circle cx="12" cy="12" r="6"/>
-                  <circle cx="12" cy="12" r="2"/>
-                </svg>
-              </div>
-              <span class="metric-trend-badge positive">On Track</span>
-            </div>
-            <div class="metric-title">Overall Progress</div>
-            <div class="metric-value-row">
-              <span class="metric-number">78%</span>
-              <span class="metric-unit">Completed</span>
-            </div>
-            <div class="metric-progress-track" aria-hidden="true">
-              <div class="metric-progress-fill emerald" style="width: 78%;"></div>
-            </div>
-          </article>
-
-        </section>
-
-        <!-- Detailed Sections Grid: Tasks and Deadlines -->
-        <section class="dashboard-sections-grid" aria-label="Detailed Study Overview">
-          
-          <!-- Today's Tasks Section -->
-          <article class="dashboard-panel" id="panelTodayTasks">
-            <div class="panel-header">
-              <div class="panel-title-group">
-                <h3 class="panel-title">Today's Tasks</h3>
-                <span class="panel-counter-badge">3 of 5 done</span>
-              </div>
-              <a href="#tasks" class="panel-action-link">View all tasks →</a>
-            </div>
-
-            <div class="tasks-list">
-              
-              <!-- Task 1 (Completed) -->
-              <div class="task-item completed">
-                <div class="task-checkbox-wrap">
-                  <input type="checkbox" class="task-checkbox" id="task1" checked aria-label="Mark task as done">
+              <div class="mission-action-group">
+                <div class="mission-progress-pill">
+                  <div class="mission-progress-label">Mission Progress</div>
+                  <div class="mission-progress-val">60% Complete</div>
                 </div>
-                <div class="task-details">
-                  <p class="task-title">Review Linear Algebra eigenvalues & eigenvectors notes</p>
-                  <div class="task-meta-row">
-                    <span class="subject-badge math">MATH 215</span>
-                    <span class="task-time-tag">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                      45 mins
-                    </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Metrics Grid (Streak, XP, Study Hours, Overall Progress) -->
+          <section class="metrics-grid" aria-label="Key Academic Metrics">
+
+            <!-- Card 1: Current Streak -->
+            <article class="metric-card" id="cardStreak">
+              <div class="metric-card-top">
+                <div class="metric-icon-wrap streak" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                      d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+                  </svg>
+                </div>
+                <span class="metric-trend-badge positive">🔥 Top 5%</span>
+              </div>
+              <div class="metric-title">Current Streak</div>
+              <div class="metric-value-row">
+                <span class="metric-number">12</span>
+                <span class="metric-unit">Days</span>
+              </div>
+              <p class="metric-subtext">Personal best streak this term!</p>
+            </article>
+
+            <!-- Card 2: Total XP -->
+            <article class="metric-card" id="cardXp">
+              <div class="metric-card-top">
+                <div class="metric-icon-wrap xp" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                  </svg>
+                </div>
+                <span class="metric-trend-badge neutral">⚡ Level 6</span>
+              </div>
+              <div class="metric-title">Total Earned XP</div>
+              <div class="metric-value-row">
+                <span class="metric-number">2,450</span>
+                <span class="metric-unit">XP</span>
+              </div>
+              <p class="metric-subtext">350 XP needed for Level 7 Scholar</p>
+            </article>
+
+            <!-- Card 3: Weekly Study Hours -->
+            <article class="metric-card" id="cardStudyHours">
+              <div class="metric-card-top">
+                <div class="metric-icon-wrap hours" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </div>
+                <span class="metric-trend-badge positive">+2.5 hrs</span>
+              </div>
+              <div class="metric-title">Weekly Study Hours</div>
+              <div class="metric-value-row">
+                <span class="metric-number">18.5</span>
+                <span class="metric-unit">/ 25 hrs</span>
+              </div>
+              <div class="metric-progress-track" aria-hidden="true">
+                <div class="metric-progress-fill indigo" style="width: 74%;"></div>
+              </div>
+            </article>
+
+            <!-- Card 4: Overall Progress -->
+            <article class="metric-card" id="cardOverallProgress">
+              <div class="metric-card-top">
+                <div class="metric-icon-wrap progress" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <circle cx="12" cy="12" r="6" />
+                    <circle cx="12" cy="12" r="2" />
+                  </svg>
+                </div>
+                <span class="metric-trend-badge positive">On Track</span>
+              </div>
+              <div class="metric-title">Overall Progress</div>
+              <div class="metric-value-row">
+                <span class="metric-number">78%</span>
+                <span class="metric-unit">Completed</span>
+              </div>
+              <div class="metric-progress-track" aria-hidden="true">
+                <div class="metric-progress-fill emerald" style="width: 78%;"></div>
+              </div>
+            </article>
+
+          </section>
+
+          <!-- Detailed Sections Grid: Tasks and Deadlines -->
+          <section class="dashboard-sections-grid" aria-label="Detailed Study Overview">
+
+            <!-- Today's Tasks Section -->
+            <article class="dashboard-panel" id="panelTodayTasks">
+              <div class="panel-header">
+                <div class="panel-title-group">
+                  <h3 class="panel-title">Today's Tasks</h3>
+                  <span class="panel-counter-badge">3 of 5 done</span>
+                </div>
+                <a href="#tasks" class="panel-action-link">View all tasks →</a>
+              </div>
+
+              <div class="tasks-list">
+
+                <!-- Task 1 (Completed) -->
+                <div class="task-item completed">
+                  <div class="task-checkbox-wrap">
+                    <input type="checkbox" class="task-checkbox" id="task1" checked aria-label="Mark task as done">
+                  </div>
+                  <div class="task-details">
+                    <p class="task-title">Review Linear Algebra eigenvalues & eigenvectors notes</p>
+                    <div class="task-meta-row">
+                      <span class="subject-badge math">MATH 215</span>
+                      <span class="task-time-tag">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                        45 mins
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <!-- Task 2 (Completed) -->
-              <div class="task-item completed">
-                <div class="task-checkbox-wrap">
-                  <input type="checkbox" class="task-checkbox" id="task2" checked aria-label="Mark task as done">
-                </div>
-                <div class="task-details">
-                  <p class="task-title">Submit Data Structures Lab 4 binary search tree solution</p>
-                  <div class="task-meta-row">
-                    <span class="subject-badge cs">CS 201</span>
-                    <span class="priority-tag high">High Priority</span>
+                <!-- Task 2 (Completed) -->
+                <div class="task-item completed">
+                  <div class="task-checkbox-wrap">
+                    <input type="checkbox" class="task-checkbox" id="task2" checked aria-label="Mark task as done">
+                  </div>
+                  <div class="task-details">
+                    <p class="task-title">Submit Data Structures Lab 4 binary search tree solution</p>
+                    <div class="task-meta-row">
+                      <span class="subject-badge cs">CS 201</span>
+                      <span class="priority-tag high">High Priority</span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <!-- Task 3 (Completed) -->
-              <div class="task-item completed">
-                <div class="task-checkbox-wrap">
-                  <input type="checkbox" class="task-checkbox" id="task3" checked aria-label="Mark task as done">
-                </div>
-                <div class="task-details">
-                  <p class="task-title">Read Cognitive Psychology chapter 5 on memory encoding</p>
-                  <div class="task-meta-row">
-                    <span class="subject-badge psych">PSYC 101</span>
-                    <span class="task-time-tag">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                      30 mins
-                    </span>
+                <!-- Task 3 (Completed) -->
+                <div class="task-item completed">
+                  <div class="task-checkbox-wrap">
+                    <input type="checkbox" class="task-checkbox" id="task3" checked aria-label="Mark task as done">
+                  </div>
+                  <div class="task-details">
+                    <p class="task-title">Read Cognitive Psychology chapter 5 on memory encoding</p>
+                    <div class="task-meta-row">
+                      <span class="subject-badge psych">PSYC 101</span>
+                      <span class="task-time-tag">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                        30 mins
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <!-- Task 4 (Active / Incomplete) -->
-              <div class="task-item">
-                <div class="task-checkbox-wrap">
-                  <input type="checkbox" class="task-checkbox" id="task4" aria-label="Mark task as done">
-                </div>
-                <div class="task-details">
-                  <p class="task-title">Complete Physics weekly quiz on electromagnetic induction</p>
-                  <div class="task-meta-row">
-                    <span class="subject-badge physics">PHYS 150</span>
-                    <span class="priority-tag high">Due 8:00 PM</span>
+                <!-- Task 4 (Active / Incomplete) -->
+                <div class="task-item">
+                  <div class="task-checkbox-wrap">
+                    <input type="checkbox" class="task-checkbox" id="task4" aria-label="Mark task as done">
+                  </div>
+                  <div class="task-details">
+                    <p class="task-title">Complete Physics weekly quiz on electromagnetic induction</p>
+                    <div class="task-meta-row">
+                      <span class="subject-badge physics">PHYS 150</span>
+                      <span class="priority-tag high">Due 8:00 PM</span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <!-- Task 5 (Active / Incomplete) -->
-              <div class="task-item">
-                <div class="task-checkbox-wrap">
-                  <input type="checkbox" class="task-checkbox" id="task5" aria-label="Mark task as done">
-                </div>
-                <div class="task-details">
-                  <p class="task-title">Draft outline for CS team term project proposal</p>
-                  <div class="task-meta-row">
-                    <span class="subject-badge cs">CS 201</span>
-                    <span class="task-time-tag">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                      60 mins
-                    </span>
+                <!-- Task 5 (Active / Incomplete) -->
+                <div class="task-item">
+                  <div class="task-checkbox-wrap">
+                    <input type="checkbox" class="task-checkbox" id="task5" aria-label="Mark task as done">
+                  </div>
+                  <div class="task-details">
+                    <p class="task-title">Draft outline for CS team term project proposal</p>
+                    <div class="task-meta-row">
+                      <span class="subject-badge cs">CS 201</span>
+                      <span class="task-time-tag">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                        60 mins
+                      </span>
+                    </div>
                   </div>
                 </div>
+
               </div>
+            </article>
 
-            </div>
-          </article>
-
-          <!-- Upcoming Deadlines Section -->
-          <article class="dashboard-panel" id="panelDeadlines">
-            <div class="panel-header">
-              <div class="panel-title-group">
-                <h3 class="panel-title">Upcoming Deadlines</h3>
-                <span class="panel-counter-badge">Next 7 Days</span>
-              </div>
-              <a href="#planner" class="panel-action-link">View planner →</a>
-            </div>
-
-            <div class="deadlines-list">
-              
-              <!-- Deadline 1 -->
-              <div class="deadline-item">
-                <div class="deadline-date-box" aria-hidden="true">
-                  <span class="deadline-month">OCT</span>
-                  <span class="deadline-day">28</span>
+            <!-- Upcoming Deadlines Section -->
+            <article class="dashboard-panel" id="panelDeadlines">
+              <div class="panel-header">
+                <div class="panel-title-group">
+                  <h3 class="panel-title">Upcoming Deadlines</h3>
+                  <span class="panel-counter-badge">Next 7 Days</span>
                 </div>
-                <div class="deadline-info">
-                  <h4 class="deadline-title">Midterm Exam: Operating Systems</h4>
-                  <div class="deadline-meta">
-                    <span>CS 201 • Hall B</span>
+                <a href="#planner" class="panel-action-link">View planner →</a>
+              </div>
+
+              <div class="deadlines-list">
+
+                <!-- Deadline 1 -->
+                <div class="deadline-item">
+                  <div class="deadline-date-box" aria-hidden="true">
+                    <span class="deadline-month">OCT</span>
+                    <span class="deadline-day">28</span>
                   </div>
-                </div>
-                <span class="urgency-badge urgent">In 3 Days</span>
-              </div>
-
-              <!-- Deadline 2 -->
-              <div class="deadline-item">
-                <div class="deadline-date-box" aria-hidden="true">
-                  <span class="deadline-month">OCT</span>
-                  <span class="deadline-day">30</span>
-                </div>
-                <div class="deadline-info">
-                  <h4 class="deadline-title">Lab Report 5: Magnetic Flux Analysis</h4>
-                  <div class="deadline-meta">
-                    <span>PHYS 150 • Online Portal</span>
+                  <div class="deadline-info">
+                    <h4 class="deadline-title">Midterm Exam: Operating Systems</h4>
+                    <div class="deadline-meta">
+                      <span>CS 201 • Hall B</span>
+                    </div>
                   </div>
+                  <span class="urgency-badge urgent">In 3 Days</span>
                 </div>
-                <span class="urgency-badge medium">In 5 Days</span>
-              </div>
 
-              <!-- Deadline 3 -->
-              <div class="deadline-item">
-                <div class="deadline-date-box" aria-hidden="true">
-                  <span class="deadline-month">NOV</span>
-                  <span class="deadline-day">02</span>
-                </div>
-                <div class="deadline-info">
-                  <h4 class="deadline-title">Research Essay: Perception & Attention</h4>
-                  <div class="deadline-meta">
-                    <span>PSYC 101 • 1,500 Words</span>
+                <!-- Deadline 2 -->
+                <div class="deadline-item">
+                  <div class="deadline-date-box" aria-hidden="true">
+                    <span class="deadline-month">OCT</span>
+                    <span class="deadline-day">30</span>
                   </div>
-                </div>
-                <span class="urgency-badge normal">In 8 Days</span>
-              </div>
-
-              <!-- Deadline 4 -->
-              <div class="deadline-item">
-                <div class="deadline-date-box" aria-hidden="true">
-                  <span class="deadline-month">NOV</span>
-                  <span class="deadline-day">05</span>
-                </div>
-                <div class="deadline-info">
-                  <h4 class="deadline-title">Calculus Problem Set 6 Submission</h4>
-                  <div class="deadline-meta">
-                    <span>MATH 215 • Assignment Box</span>
+                  <div class="deadline-info">
+                    <h4 class="deadline-title">Lab Report 5: Magnetic Flux Analysis</h4>
+                    <div class="deadline-meta">
+                      <span>PHYS 150 • Online Portal</span>
+                    </div>
                   </div>
+                  <span class="urgency-badge medium">In 5 Days</span>
                 </div>
-                <span class="urgency-badge normal">In 11 Days</span>
+
+                <!-- Deadline 3 -->
+                <div class="deadline-item">
+                  <div class="deadline-date-box" aria-hidden="true">
+                    <span class="deadline-month">NOV</span>
+                    <span class="deadline-day">02</span>
+                  </div>
+                  <div class="deadline-info">
+                    <h4 class="deadline-title">Research Essay: Perception & Attention</h4>
+                    <div class="deadline-meta">
+                      <span>PSYC 101 • 1,500 Words</span>
+                    </div>
+                  </div>
+                  <span class="urgency-badge normal">In 8 Days</span>
+                </div>
+
+                <!-- Deadline 4 -->
+                <div class="deadline-item">
+                  <div class="deadline-date-box" aria-hidden="true">
+                    <span class="deadline-month">NOV</span>
+                    <span class="deadline-day">05</span>
+                  </div>
+                  <div class="deadline-info">
+                    <h4 class="deadline-title">Calculus Problem Set 6 Submission</h4>
+                    <div class="deadline-meta">
+                      <span>MATH 215 • Assignment Box</span>
+                    </div>
+                  </div>
+                  <span class="urgency-badge normal">In 11 Days</span>
+                </div>
+
               </div>
+            </article>
 
-            </div>
-          </article>
-
-        </section>
+          </section>
         </div>
         <!-- End of View 1: Main Dashboard -->
 
@@ -495,7 +531,7 @@
              View 2: Subjects Workspace
              ==================================================================== -->
         <div id="subjectsView" class="app-view" aria-label="Subjects Workspace" hidden>
-          
+
           <!-- Subjects Header -->
           <div class="view-header">
             <div class="view-header-text">
@@ -506,11 +542,14 @@
                 <span class="view-meta-text">Fall Semester 2024</span>
               </div>
               <h2 class="view-title">Enrolled Subjects</h2>
-              <p class="view-subtitle">Manage your courses, track completion percentages, study hours, and academic tasks.</p>
+              <p class="view-subtitle">Manage your courses, track completion percentages, study hours, and academic
+                tasks.</p>
             </div>
             <div class="view-header-actions">
               <button type="button" class="btn-primary" id="openAddSubjectBtn">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                  aria-hidden="true">
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
@@ -547,16 +586,19 @@
           <!-- Empty State (shown when subjects array is empty) -->
           <div class="subjects-empty-state" id="subjectsEmptyState" style="display: none;">
             <div class="empty-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-0.5-.05"/>
-                <path d="M6 6h10"/>
-                <path d="M6 10h10"/>
+              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-0.5-.05" />
+                <path d="M6 6h10" />
+                <path d="M6 10h10" />
               </svg>
             </div>
             <h3>No subjects enrolled yet</h3>
-            <p>Add your first course or subject to start organizing your assignments, study hours, and academic progress.</p>
+            <p>Add your first course or subject to start organizing your assignments, study hours, and academic
+              progress.</p>
             <button type="button" class="btn-primary" id="emptyAddSubjectBtn">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
@@ -571,7 +613,7 @@
              View 3: Tasks Workspace
              ==================================================================== -->
         <div id="tasksView" class="app-view" aria-label="Tasks Workspace" hidden>
-          
+
           <!-- Tasks Header -->
           <div class="view-header">
             <div class="view-header-text">
@@ -582,11 +624,14 @@
                 <span class="view-meta-text">Academic Assignments & Coursework</span>
               </div>
               <h2 class="view-title">Task Manager</h2>
-              <p class="view-subtitle">Organize, prioritize, and track completion of your academic deadlines and study tasks.</p>
+              <p class="view-subtitle">Organize, prioritize, and track completion of your academic deadlines and study
+                tasks.</p>
             </div>
             <div class="view-header-actions">
               <button type="button" class="btn-primary" id="openAddTaskBtn">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                  aria-hidden="true">
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
@@ -618,12 +663,16 @@
           <!-- Filter & Search Controls Bar -->
           <div class="tasks-controls-card">
             <div class="tasks-search-wrapper">
-              <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
-              <input type="text" id="taskSearchInput" class="task-search-input" placeholder="Search tasks by title or notes..." aria-label="Search tasks">
-              <button type="button" id="clearTaskSearchBtn" class="clear-search-btn" style="display: none;" aria-label="Clear search">✕</button>
+              <input type="text" id="taskSearchInput" class="task-search-input"
+                placeholder="Search tasks by title or notes..." aria-label="Search tasks">
+              <button type="button" id="clearTaskSearchBtn" class="clear-search-btn" style="display: none;"
+                aria-label="Clear search">✕</button>
             </div>
 
             <div class="tasks-filters-group">
@@ -670,15 +719,18 @@
           <!-- Empty State (shown when no tasks match filters) -->
           <div class="tasks-empty-state" id="tasksEmptyState" style="display: none;">
             <div class="empty-icon-wrap">
-              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m9 11 3 3L22 4"/>
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 11 3 3L22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
               </svg>
             </div>
             <h3 id="tasksEmptyTitle">No tasks found</h3>
-            <p id="tasksEmptyDesc">There are no tasks matching your current filters. Add a new task or adjust your search.</p>
+            <p id="tasksEmptyDesc">There are no tasks matching your current filters. Add a new task or adjust your
+              search.</p>
             <button type="button" class="btn-primary" id="emptyAddTaskBtn">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
@@ -688,6 +740,98 @@
 
         </div>
         <!-- End of View 3: Tasks Workspace -->
+
+        <!-- ====================================================================
+             View 4: Weekly Study Planner Workspace
+             ==================================================================== -->
+        <div id="plannerView" class="app-view" aria-label="Weekly Study Planner Workspace" hidden>
+
+          <!-- Planner Header -->
+          <div class="view-header">
+            <div class="view-header-text">
+              <div class="view-pill-wrap">
+                <span class="view-pill">
+                  <span aria-hidden="true">📅</span> Weekly Schedule
+                </span>
+                <span class="view-meta-text" id="plannerWeekRange">Loading week...</span>
+              </div>
+              <h2 class="view-title">Weekly Study Planner</h2>
+              <p class="view-subtitle">Schedule, balance, and review your weekly study sessions from Monday to Sunday.
+              </p>
+            </div>
+
+            <div class="view-header-actions planner-header-actions">
+              <!-- Week Navigation Controls -->
+              <div class="week-nav-group" role="group" aria-label="Week navigation">
+                <button type="button" class="btn-secondary week-nav-btn" id="prevWeekBtn" aria-label="Previous Week"
+                  title="Previous Week">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                  <span>Prev</span>
+                </button>
+                <button type="button" class="btn-secondary week-nav-btn" id="currentWeekBtn"
+                  aria-label="Go to Current Week">
+                  Today
+                </button>
+                <button type="button" class="btn-secondary week-nav-btn" id="nextWeekBtn" aria-label="Next Week"
+                  title="Next Week">
+                  <span>Next</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </button>
+              </div>
+
+              <button type="button" class="btn-primary" id="openAddSessionBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                  aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Add Study Session</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Planner Quick Stats Bar -->
+          <div class="planner-summary-bar">
+            <div class="summary-stat-card">
+              <span class="stat-label">Sessions This Week</span>
+              <span class="stat-value" id="summaryTotalSessions">0</span>
+            </div>
+            <div class="summary-stat-card">
+              <span class="stat-label">Scheduled Study Time</span>
+              <span class="stat-value text-indigo" id="summaryTotalSessionHours">0.0 hrs</span>
+            </div>
+            <div class="summary-stat-card">
+              <span class="stat-label">Top Focus Subject</span>
+              <span class="stat-value text-emerald" id="summaryTopSubject">—</span>
+            </div>
+            <div class="summary-stat-card">
+              <span class="stat-label">Today's Sessions</span>
+              <span class="stat-value text-amber" id="summaryTodaySessions">0</span>
+            </div>
+          </div>
+
+          <!-- Mobile Day Selector Tabs (visible on <= 768px) -->
+          <div class="planner-mobile-day-tabs" id="plannerMobileDayTabs" role="tablist"
+            aria-label="Select day of the week">
+            <!-- Populated dynamically via JS: Mon, Tue, Wed, Thu, Fri, Sat, Sun -->
+          </div>
+
+          <!-- Monday-to-Sunday Weekly Grid Container -->
+          <div class="weekly-planner-grid" id="weeklyPlannerGrid">
+            <!-- Populated dynamically with 7 day columns (Mon -> Sun) -->
+          </div>
+
+        </div>
+        <!-- End of View 4: Weekly Study Planner Workspace -->
 
       </main>
 
@@ -714,7 +858,8 @@
           <p class="modal-subtitle">Configure your academic course details and track study progress.</p>
         </div>
         <button type="button" class="modal-close-btn" id="closeSubjectModalBtn" aria-label="Close modal">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -727,20 +872,25 @@
         <div class="form-row form-row-2">
           <div class="form-group">
             <label for="subjectNameInput" class="form-label">Subject Name <span class="required-star">*</span></label>
-            <input type="text" id="subjectNameInput" class="form-input" placeholder="e.g. Computer Science" required maxlength="60">
+            <input type="text" id="subjectNameInput" class="form-input" placeholder="e.g. Computer Science" required
+              maxlength="60">
             <span class="form-error" id="nameError"></span>
           </div>
 
           <div class="form-group">
-            <label for="subjectCodeInput" class="form-label">Course Code / Tag <span class="required-star">*</span></label>
-            <input type="text" id="subjectCodeInput" class="form-input" placeholder="e.g. CS 201" required maxlength="12">
+            <label for="subjectCodeInput" class="form-label">Course Code / Tag <span
+                class="required-star">*</span></label>
+            <input type="text" id="subjectCodeInput" class="form-input" placeholder="e.g. CS 201" required
+              maxlength="12">
             <span class="form-error" id="codeError"></span>
           </div>
         </div>
 
         <div class="form-group">
-          <label for="subjectDescInput" class="form-label">Short Description <span class="required-star">*</span></label>
-          <textarea id="subjectDescInput" class="form-textarea" rows="2" placeholder="e.g. Data Structures, Algorithms, and System Architecture" required maxlength="180"></textarea>
+          <label for="subjectDescInput" class="form-label">Short Description <span
+              class="required-star">*</span></label>
+          <textarea id="subjectDescInput" class="form-textarea" rows="2"
+            placeholder="e.g. Data Structures, Algorithms, and System Architecture" required maxlength="180"></textarea>
           <span class="form-error" id="descError"></span>
         </div>
 
@@ -776,28 +926,36 @@
 
         <div class="form-row form-row-2">
           <div class="form-group">
-            <label for="subjectProgressInput" class="form-label">Progress Percentage (0 - 100%) <span class="required-star">*</span></label>
-            <input type="number" id="subjectProgressInput" class="form-input" min="0" max="100" placeholder="e.g. 75" required>
+            <label for="subjectProgressInput" class="form-label">Progress Percentage (0 - 100%) <span
+                class="required-star">*</span></label>
+            <input type="number" id="subjectProgressInput" class="form-input" min="0" max="100" placeholder="e.g. 75"
+              required>
             <span class="form-error" id="progressError"></span>
           </div>
 
           <div class="form-group">
-            <label for="subjectHoursInput" class="form-label">Total Study Hours <span class="required-star">*</span></label>
-            <input type="number" id="subjectHoursInput" class="form-input" min="0" step="0.5" placeholder="e.g. 32.5" required>
+            <label for="subjectHoursInput" class="form-label">Total Study Hours <span
+                class="required-star">*</span></label>
+            <input type="number" id="subjectHoursInput" class="form-input" min="0" step="0.5" placeholder="e.g. 32.5"
+              required>
             <span class="form-error" id="hoursError"></span>
           </div>
         </div>
 
         <div class="form-row form-row-2">
           <div class="form-group">
-            <label for="subjectCompletedTasksInput" class="form-label">Completed Task Count <span class="required-star">*</span></label>
-            <input type="number" id="subjectCompletedTasksInput" class="form-input" min="0" step="1" placeholder="e.g. 8" required>
+            <label for="subjectCompletedTasksInput" class="form-label">Completed Task Count <span
+                class="required-star">*</span></label>
+            <input type="number" id="subjectCompletedTasksInput" class="form-input" min="0" step="1"
+              placeholder="e.g. 8" required>
             <span class="form-error" id="completedTasksError"></span>
           </div>
 
           <div class="form-group">
-            <label for="subjectPendingTasksInput" class="form-label">Pending Task Count <span class="required-star">*</span></label>
-            <input type="number" id="subjectPendingTasksInput" class="form-input" min="0" step="1" placeholder="e.g. 2" required>
+            <label for="subjectPendingTasksInput" class="form-label">Pending Task Count <span
+                class="required-star">*</span></label>
+            <input type="number" id="subjectPendingTasksInput" class="form-input" min="0" step="1" placeholder="e.g. 2"
+              required>
             <span class="form-error" id="pendingTasksError"></span>
           </div>
         </div>
@@ -814,9 +972,11 @@
        Delete Confirmation Modal
        ==================================================================== -->
   <div class="modal-backdrop" id="deleteConfirmModalBackdrop" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-sm" id="deleteConfirmModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-dialog modal-dialog-sm" id="deleteConfirmModal" role="dialog" aria-modal="true"
+      aria-labelledby="deleteModalTitle">
       <div class="modal-icon-header danger">
-        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 6h18"></path>
           <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
           <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
@@ -846,7 +1006,8 @@
           <p class="modal-subtitle">Assign a subject, set priority, due date, and track completion.</p>
         </div>
         <button type="button" class="modal-close-btn" id="closeTaskModalBtn" aria-label="Close modal">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -858,13 +1019,15 @@
 
         <div class="form-group">
           <label for="taskTitleInput" class="form-label">Task Title <span class="required-star">*</span></label>
-          <input type="text" id="taskTitleInput" class="form-input" placeholder="e.g. Complete Physics Lab Report" required maxlength="100">
+          <input type="text" id="taskTitleInput" class="form-input" placeholder="e.g. Complete Physics Lab Report"
+            required maxlength="100">
           <span class="form-error" id="taskTitleError"></span>
         </div>
 
         <div class="form-row form-row-2">
           <div class="form-group">
-            <label for="taskSubjectSelect" class="form-label">Assign Subject <span class="required-star">*</span></label>
+            <label for="taskSubjectSelect" class="form-label">Assign Subject <span
+                class="required-star">*</span></label>
             <select id="taskSubjectSelect" class="form-input" required>
               <option value="">Select a subject...</option>
               <!-- Dynamically populated via JS from subjects -->
@@ -873,7 +1036,8 @@
           </div>
 
           <div class="form-group">
-            <label for="taskPrioritySelect" class="form-label">Priority Level <span class="required-star">*</span></label>
+            <label for="taskPrioritySelect" class="form-label">Priority Level <span
+                class="required-star">*</span></label>
             <select id="taskPrioritySelect" class="form-input" required>
               <option value="low">Low Priority</option>
               <option value="medium" selected>Medium Priority</option>
@@ -891,8 +1055,10 @@
           </div>
 
           <div class="form-group" style="justify-content: flex-end; padding-bottom: 0.5rem;">
-            <label class="checkbox-label" for="taskCompletedCheckbox" style="display: inline-flex; align-items: center; gap: 0.65rem; cursor: pointer; user-select: none;">
-              <input type="checkbox" id="taskCompletedCheckbox" class="task-checkbox" style="width: 20px; height: 20px;">
+            <label class="checkbox-label" for="taskCompletedCheckbox"
+              style="display: inline-flex; align-items: center; gap: 0.65rem; cursor: pointer; user-select: none;">
+              <input type="checkbox" id="taskCompletedCheckbox" class="task-checkbox"
+                style="width: 20px; height: 20px;">
               <span style="font-size: 0.875rem; font-weight: 600; color: var(--text-main);">Mark as Completed</span>
             </label>
           </div>
@@ -900,7 +1066,8 @@
 
         <div class="form-group">
           <label for="taskNotesInput" class="form-label">Notes & Instructions (Optional)</label>
-          <textarea id="taskNotesInput" class="form-textarea" rows="2" placeholder="e.g. Chapter 4 problem set 1-12, focus on electromagnetic flux." maxlength="250"></textarea>
+          <textarea id="taskNotesInput" class="form-textarea" rows="2"
+            placeholder="e.g. Chapter 4 problem set 1-12, focus on electromagnetic flux." maxlength="250"></textarea>
           <span class="form-error" id="taskNotesError"></span>
         </div>
 
@@ -916,9 +1083,11 @@
        Delete Task Confirmation Modal
        ==================================================================== -->
   <div class="modal-backdrop" id="deleteTaskModalBackdrop" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-sm" id="deleteTaskModal" role="dialog" aria-modal="true" aria-labelledby="deleteTaskModalTitle">
+    <div class="modal-dialog modal-dialog-sm" id="deleteTaskModal" role="dialog" aria-modal="true"
+      aria-labelledby="deleteTaskModalTitle">
       <div class="modal-icon-header danger">
-        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 6h18"></path>
           <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
           <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
@@ -937,10 +1106,123 @@
     </div>
   </div>
 
+  <!-- ====================================================================
+       Study Session Add / Edit Modal
+       ==================================================================== -->
+  <div class="modal-backdrop" id="sessionModalBackdrop" aria-hidden="true">
+    <div class="modal-dialog" id="sessionModal" role="dialog" aria-modal="true" aria-labelledby="sessionModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="sessionModalTitle">Add Study Session</h3>
+          <p class="modal-subtitle">Schedule a focused study block, lecture, or assignment review.</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeSessionModalBtn" aria-label="Close modal">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="sessionForm" class="modal-form" novalidate>
+        <input type="hidden" id="sessionFormId" value="">
+
+        <div class="form-group">
+          <label for="sessionTitleInput" class="form-label">Study Topic / Title <span
+              class="required-star">*</span></label>
+          <input type="text" id="sessionTitleInput" class="form-input"
+            placeholder="e.g. Linear Transformations Revision" required maxlength="80">
+          <span class="form-error" id="sessionTitleError"></span>
+        </div>
+
+        <div class="form-row form-row-2">
+          <div class="form-group">
+            <label for="sessionSubjectSelect" class="form-label">Course / Subject <span
+                class="required-star">*</span></label>
+            <select id="sessionSubjectSelect" class="form-input" required>
+              <option value="">Select a subject...</option>
+              <!-- Dynamically populated from subjects -->
+            </select>
+            <span class="form-error" id="sessionSubjectError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="sessionDateInput" class="form-label">Session Date <span class="required-star">*</span></label>
+            <input type="date" id="sessionDateInput" class="form-input" required>
+            <span class="form-error" id="sessionDateError"></span>
+          </div>
+        </div>
+
+        <div class="form-row form-row-2">
+          <div class="form-group">
+            <label for="sessionStartTimeInput" class="form-label">Start Time <span
+                class="required-star">*</span></label>
+            <input type="time" id="sessionStartTimeInput" class="form-input" required>
+            <span class="form-error" id="sessionStartTimeError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="sessionDurationSelect" class="form-label">Duration <span class="required-star">*</span></label>
+            <select id="sessionDurationSelect" class="form-input" required>
+              <option value="30">30 minutes</option>
+              <option value="45">45 minutes</option>
+              <option value="60" selected>60 minutes (1 hr)</option>
+              <option value="90">90 minutes (1.5 hrs)</option>
+              <option value="120">120 minutes (2 hrs)</option>
+              <option value="180">180 minutes (3 hrs)</option>
+            </select>
+            <span class="form-error" id="sessionDurationError"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="sessionNotesInput" class="form-label">Session Goals & Notes (Optional)</label>
+          <textarea id="sessionNotesInput" class="form-textarea" rows="2"
+            placeholder="e.g. Complete practice exercises 3.1 to 3.5, take summary notes." maxlength="250"></textarea>
+          <span class="form-error" id="sessionNotesError"></span>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelSessionModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveSessionBtn">Save Session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       Delete Study Session Confirmation Modal
+       ==================================================================== -->
+  <div class="modal-backdrop" id="deleteSessionModalBackdrop" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-sm" id="deleteSessionModal" role="dialog" aria-modal="true"
+      aria-labelledby="deleteSessionModalTitle">
+      <div class="modal-icon-header danger">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18"></path>
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+          <line x1="10" y1="11" x2="10" y2="17"></line>
+          <line x1="14" y1="11" x2="14" y2="17"></line>
+        </svg>
+      </div>
+      <h3 class="modal-title" id="deleteSessionModalTitle" style="text-align: center;">Delete Study Session?</h3>
+      <p class="modal-subtitle" style="text-align: center;" id="deleteSessionConfirmText">
+        Are you sure you want to delete this study session? This action cannot be undone.
+      </p>
+      <div class="modal-footer" style="justify-content: center; margin-top: 1.5rem;">
+        <button type="button" class="btn-secondary" id="cancelDeleteSessionBtn">Cancel</button>
+        <button type="button" class="btn-danger" id="confirmDeleteSessionBtn">Yes, Delete Session</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Storage Utility Module -->
   <script src="js/storage.js"></script>
 
   <!-- Main JavaScript File -->
   <script src="js/app.js" defer></script>
 </body>
+
 </html>

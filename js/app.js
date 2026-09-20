@@ -14,7 +14,7 @@
  */
 
 // ============================================================================
-// Helper: Relative Date Generator (for consistent seed date initialization)
+// Helper: Relative Date & Time Utilities
 // ============================================================================
 function getRelativeDate(offsetDays = 0) {
   const d = new Date();
@@ -23,6 +23,179 @@ function getRelativeDate(offsetDays = 0) {
   const month = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+/**
+ * Returns a 'YYYY-MM-DD' formatted string from a Date object
+ */
+function formatISODate(d) {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Checks if two Date objects correspond to the same calendar date
+ */
+function isSameDate(d1, d2) {
+  return (
+    d1.getFullYear() === d2.getFullYear() &&
+    d1.getMonth() === d2.getMonth() &&
+    d1.getDate() === d2.getDate()
+  );
+}
+
+/**
+ * Calculates the Monday Date of a given week based on offset from current date
+ */
+function getMondayOfWeek(baseDate = new Date(), weekOffset = 0) {
+  const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+  const day = d.getDay(); // 0 is Sunday, 1 is Monday, ..., 6 is Saturday
+  // Distance to Monday: Sunday (0) was 6 days ago (-6), otherwise (1 - day)
+  const diff = (day === 0 ? -6 : 1 - day) + (weekOffset * 7);
+  d.setDate(d.getDate() + diff);
+  return d;
+}
+
+/**
+ * Returns an array of 7 day descriptors (Monday through Sunday) for the given week offset
+ */
+function getWeekDates(weekOffset = 0) {
+  const monday = getMondayOfWeek(new Date(), weekOffset);
+  const daysShort = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const daysFull = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const today = new Date();
+
+  const week = [];
+  for (let i = 0; i < 7; i++) {
+    const dayDate = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+    week.push({
+      index: i,
+      dateObj: dayDate,
+      dateStr: formatISODate(dayDate),
+      dayShort: daysShort[i],
+      dayFull: daysFull[i],
+      dayNum: dayDate.getDate(),
+      monthShort: dayDate.toLocaleDateString("en-US", { month: "short" }),
+      isToday: isSameDate(dayDate, today)
+    });
+  }
+  return week;
+}
+
+/**
+ * Formats "HH:MM" 24-hour time to "hh:mm AM/PM"
+ */
+function formatTime12Hour(timeStr) {
+  if (!timeStr || typeof timeStr !== "string") return "";
+  const parts = timeStr.split(":");
+  if (parts.length < 2) return timeStr;
+  let hours = parseInt(parts[0], 10);
+  const minutes = String(parts[1]).padStart(2, "0");
+  if (isNaN(hours)) return timeStr;
+  const ampm = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12;
+  hours = hours ? hours : 12; // 0 becomes 12
+  const formattedHours = String(hours).padStart(2, "0");
+  return `${formattedHours}:${minutes} ${ampm}`;
+}
+
+/**
+ * Computes end time formatted string based on start "HH:MM" and duration in minutes
+ */
+function calculateEndTime(startTimeStr, durationMinutes) {
+  if (!startTimeStr || typeof startTimeStr !== "string") return "";
+  const parts = startTimeStr.split(":");
+  if (parts.length < 2) return "";
+  let hours = parseInt(parts[0], 10);
+  let minutes = parseInt(parts[1], 10);
+  if (isNaN(hours) || isNaN(minutes)) return "";
+
+  const dur = parseInt(durationMinutes, 10) || 0;
+  const totalMinutes = hours * 60 + minutes + dur;
+  const endHours = Math.floor(totalMinutes / 60) % 24;
+  const endMinutes = totalMinutes % 60;
+
+  const endStr = `${String(endHours).padStart(2, "0")}:${String(endMinutes).padStart(2, "0")}`;
+  return formatTime12Hour(endStr);
+}
+
+/**
+ * Generates default study sessions for the current Monday-Sunday calendar week
+ */
+function getDefaultSessions() {
+  const monday = getMondayOfWeek(new Date(), 0);
+  const getDateStr = (dayOffset) => {
+    const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + dayOffset);
+    return formatISODate(d);
+  };
+
+  return [
+    {
+      id: "sess-1",
+      title: "Tree Traversals & Binary Search Trees",
+      subjectId: "subj-1",
+      date: getDateStr(0), // Monday
+      startTime: "10:00",
+      duration: 60,
+      notes: "Implement tree height calculations and solve practice BST problems."
+    },
+    {
+      id: "sess-2",
+      title: "Eigenvalues & Diagonalization Practice",
+      subjectId: "subj-2",
+      date: getDateStr(1), // Tuesday
+      startTime: "14:00",
+      duration: 90,
+      notes: "Review characteristic equations and compute eigenvalues for 3x3 matrices."
+    },
+    {
+      id: "sess-3",
+      title: "Memory Encoding & Neural Networks",
+      subjectId: "subj-3",
+      date: getDateStr(2), // Wednesday
+      startTime: "11:30",
+      duration: 45,
+      notes: "Create flashcard summaries for episodic vs semantic memory pathways."
+    },
+    {
+      id: "sess-4",
+      title: "Faraday's Law & Magnetic Induction",
+      subjectId: "subj-4",
+      date: getDateStr(3), // Thursday
+      startTime: "16:00",
+      duration: 60,
+      notes: "Work through textbook sample problems 8.1 to 8.7."
+    },
+    {
+      id: "sess-5",
+      title: "Time Complexity & Sorting Benchmarks",
+      subjectId: "subj-1",
+      date: getDateStr(4), // Friday
+      startTime: "09:30",
+      duration: 90,
+      notes: "Analyze recurrence relations for MergeSort and QuickSort edge cases."
+    },
+    {
+      id: "sess-6",
+      title: "Gram-Schmidt Orthogonalization",
+      subjectId: "subj-2",
+      date: getDateStr(5), // Saturday
+      startTime: "11:00",
+      duration: 60,
+      notes: "Complete practice problem set 4.3 with step-by-step projection vectors."
+    },
+    {
+      id: "sess-7",
+      title: "Thermodynamics & Carnot Cycle Efficiency",
+      subjectId: "subj-4",
+      date: getDateStr(6), // Sunday
+      startTime: "15:00",
+      duration: 60,
+      notes: "Prepare summary formula sheet for upcoming midterm review."
+    }
+  ];
 }
 
 // ============================================================================
@@ -162,6 +335,15 @@ let tasks = (typeof StudyFlowStorage !== "undefined")
 // Active tracking for deletions
 let subjectIdToDelete = null;
 let taskIdToDelete = null;
+let sessionIdToDelete = null;
+
+// Active tracking for Weekly Planner
+let currentWeekOffset = 0;
+let activeMobileDayIndex = 0;
+
+let sessions = (typeof StudyFlowStorage !== "undefined")
+  ? StudyFlowStorage.loadSessions(getDefaultSessions())
+  : getDefaultSessions();
 
 // Active filters for Task Manager
 let taskFilters = {
@@ -184,6 +366,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initTaskCheckboxes();
   initSubjectsFeature();
   initTasksFeature();
+  initWeeklyPlannerFeature();
 });
 
 // ============================================================================
@@ -193,9 +376,12 @@ function switchView(viewName) {
   const dashboardView = document.getElementById("dashboardView");
   const subjectsView = document.getElementById("subjectsView");
   const tasksView = document.getElementById("tasksView");
+  const plannerView = document.getElementById("plannerView");
+
   const navDashboard = document.getElementById("navDashboard");
   const navSubjects = document.getElementById("navSubjects");
   const navTasks = document.getElementById("navTasks");
+  const navPlanner = document.getElementById("navPlanner");
 
   if (!dashboardView || !subjectsView || !tasksView) return;
 
@@ -206,11 +392,16 @@ function switchView(viewName) {
   subjectsView.classList.remove("active");
   tasksView.hidden = true;
   tasksView.classList.remove("active");
+  if (plannerView) {
+    plannerView.hidden = true;
+    plannerView.classList.remove("active");
+  }
 
   // Deactivate all sidebar items
   if (navDashboard) navDashboard.classList.remove("active");
   if (navSubjects) navSubjects.classList.remove("active");
   if (navTasks) navTasks.classList.remove("active");
+  if (navPlanner) navPlanner.classList.remove("active");
 
   if (viewName === "subjects") {
     subjectsView.hidden = false;
@@ -225,6 +416,14 @@ function switchView(viewName) {
     populateSubjectFilterOptions();
     renderTasks();
     window.scrollTo({ top: 0, behavior: "smooth" });
+  } else if (viewName === "planner") {
+    if (plannerView) {
+      plannerView.hidden = false;
+      plannerView.classList.add("active");
+    }
+    if (navPlanner) navPlanner.classList.add("active");
+    renderWeeklyPlanner();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   } else {
     // Default to Dashboard
     dashboardView.hidden = false;
@@ -238,6 +437,7 @@ function initNavigationSwitcher() {
   const navDashboard = document.getElementById("navDashboard");
   const navSubjects = document.getElementById("navSubjects");
   const navTasks = document.getElementById("navTasks");
+  const navPlanner = document.getElementById("navPlanner");
 
   if (navDashboard) {
     navDashboard.addEventListener("click", (e) => {
@@ -263,9 +463,17 @@ function initNavigationSwitcher() {
     });
   }
 
+  if (navPlanner) {
+    navPlanner.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchView("planner");
+      closeMobileSidebar();
+    });
+  }
+
   // Other inactive sidebar items
   const otherNavItems = document.querySelectorAll(
-    ".sidebar-nav .nav-item:not(#navDashboard):not(#navSubjects):not(#navTasks)"
+    ".sidebar-nav .nav-item:not(#navDashboard):not(#navSubjects):not(#navTasks):not(#navPlanner)"
   );
   otherNavItems.forEach((item) => {
     item.addEventListener("click", (e) => {
@@ -297,6 +505,14 @@ function initNavigationSwitcher() {
     link.addEventListener("click", (e) => {
       e.preventDefault();
       switchView("tasks");
+      closeMobileSidebar();
+    });
+  });
+
+  document.querySelectorAll('a[href="#planner"]').forEach(link => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchView("planner");
       closeMobileSidebar();
     });
   });
@@ -1002,6 +1218,14 @@ function initSubjectsFeature() {
       if (deleteTaskModalBackdrop && deleteTaskModalBackdrop.classList.contains("active")) {
         closeDeleteTaskModal();
       }
+      const sessionModalBackdrop = document.getElementById("sessionModalBackdrop");
+      if (sessionModalBackdrop && sessionModalBackdrop.classList.contains("active")) {
+        closeSessionModal();
+      }
+      const deleteSessionModalBackdrop = document.getElementById("deleteSessionModalBackdrop");
+      if (deleteSessionModalBackdrop && deleteSessionModalBackdrop.classList.contains("active")) {
+        closeDeleteSessionModal();
+      }
     }
   });
 
@@ -1382,6 +1606,9 @@ function handleConfirmDelete() {
   closeDeleteModal();
   renderSubjects();
   populateSubjectFilterOptions();
+  if (typeof renderWeeklyPlanner === "function") {
+    renderWeeklyPlanner();
+  }
 }
 
 /**
@@ -1504,4 +1731,638 @@ function initTaskCheckboxes() {
       }
     });
   });
+}
+
+// ============================================================================
+// 8. Weekly Study Planner Feature (CRUD, Week Navigation, LocalStorage)
+// ============================================================================
+
+/**
+ * Initialize all Weekly Study Planner event listeners & interactions
+ */
+function initWeeklyPlannerFeature() {
+  const openAddSessionBtn = document.getElementById("openAddSessionBtn");
+  const closeSessionModalBtn = document.getElementById("closeSessionModalBtn");
+  const cancelSessionModalBtn = document.getElementById("cancelSessionModalBtn");
+  const sessionForm = document.getElementById("sessionForm");
+  const sessionModalBackdrop = document.getElementById("sessionModalBackdrop");
+
+  const cancelDeleteSessionBtn = document.getElementById("cancelDeleteSessionBtn");
+  const confirmDeleteSessionBtn = document.getElementById("confirmDeleteSessionBtn");
+  const deleteSessionModalBackdrop = document.getElementById("deleteSessionModalBackdrop");
+
+  const prevWeekBtn = document.getElementById("prevWeekBtn");
+  const currentWeekBtn = document.getElementById("currentWeekBtn");
+  const nextWeekBtn = document.getElementById("nextWeekBtn");
+
+  const weeklyPlannerGrid = document.getElementById("weeklyPlannerGrid");
+
+  if (openAddSessionBtn) {
+    openAddSessionBtn.addEventListener("click", () => openSessionModal());
+  }
+
+  if (closeSessionModalBtn) {
+    closeSessionModalBtn.addEventListener("click", closeSessionModal);
+  }
+
+  if (cancelSessionModalBtn) {
+    cancelSessionModalBtn.addEventListener("click", closeSessionModal);
+  }
+
+  if (sessionForm) {
+    sessionForm.addEventListener("submit", handleSaveSession);
+  }
+
+  if (sessionModalBackdrop) {
+    sessionModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === sessionModalBackdrop) closeSessionModal();
+    });
+  }
+
+  if (cancelDeleteSessionBtn) {
+    cancelDeleteSessionBtn.addEventListener("click", closeDeleteSessionModal);
+  }
+
+  if (confirmDeleteSessionBtn) {
+    confirmDeleteSessionBtn.addEventListener("click", handleConfirmDeleteSession);
+  }
+
+  if (deleteSessionModalBackdrop) {
+    deleteSessionModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === deleteSessionModalBackdrop) closeDeleteSessionModal();
+    });
+  }
+
+  if (prevWeekBtn) {
+    prevWeekBtn.addEventListener("click", () => {
+      currentWeekOffset--;
+      renderWeeklyPlanner();
+    });
+  }
+
+  if (currentWeekBtn) {
+    currentWeekBtn.addEventListener("click", () => {
+      currentWeekOffset = 0;
+      renderWeeklyPlanner();
+    });
+  }
+
+  if (nextWeekBtn) {
+    nextWeekBtn.addEventListener("click", () => {
+      currentWeekOffset++;
+      renderWeeklyPlanner();
+    });
+  }
+
+  // Delegated clicks inside weekly grid (edit, delete, add slot)
+  if (weeklyPlannerGrid) {
+    weeklyPlannerGrid.addEventListener("click", (e) => {
+      const editBtn = e.target.closest(".edit-session-btn");
+      const deleteBtn = e.target.closest(".delete-session-btn");
+      const emptySlotBtn = e.target.closest(".empty-day-slot");
+      const colAddBtn = e.target.closest(".day-col-add-btn");
+
+      if (editBtn) {
+        e.stopPropagation();
+        openSessionModal(editBtn.dataset.id);
+        return;
+      }
+
+      if (deleteBtn) {
+        e.stopPropagation();
+        openDeleteSessionModal(deleteBtn.dataset.id);
+        return;
+      }
+
+      if (emptySlotBtn) {
+        e.stopPropagation();
+        openSessionModal(null, emptySlotBtn.dataset.date);
+        return;
+      }
+
+      if (colAddBtn) {
+        e.stopPropagation();
+        openSessionModal(null, colAddBtn.dataset.date);
+        return;
+      }
+    });
+  }
+
+  // Populate dynamic select for tasks when app loads
+  populateSessionModalSubjectSelect();
+}
+
+/**
+ * Render the entire Weekly Study Planner UI:
+ * - Week range header display
+ * - Summary metric counters
+ * - Mobile day selector tabs
+ * - 7-day grid (Mon through Sun) with session cards
+ */
+function renderWeeklyPlanner() {
+  const plannerWeekRange = document.getElementById("plannerWeekRange");
+  const summaryTotalSessions = document.getElementById("summaryTotalSessions");
+  const summaryTotalSessionHours = document.getElementById("summaryTotalSessionHours");
+  const summaryTopSubject = document.getElementById("summaryTopSubject");
+  const summaryTodaySessions = document.getElementById("summaryTodaySessions");
+  const plannerMobileDayTabs = document.getElementById("plannerMobileDayTabs");
+  const weeklyPlannerGrid = document.getElementById("weeklyPlannerGrid");
+
+  if (!weeklyPlannerGrid) return;
+
+  const weekDates = getWeekDates(currentWeekOffset);
+  const weekDateSet = new Set(weekDates.map(d => d.dateStr));
+
+  // 1. Update Week Range Badge
+  if (plannerWeekRange && weekDates.length === 7) {
+    const start = weekDates[0];
+    const end = weekDates[6];
+    const year = end.dateObj.getFullYear();
+    const rangeText = (start.monthShort === end.monthShort)
+      ? `${start.monthShort} ${start.dayNum} – ${end.dayNum}, ${year}`
+      : `${start.monthShort} ${start.dayNum} – ${end.monthShort} ${end.dayNum}, ${year}`;
+    plannerWeekRange.textContent = rangeText;
+  }
+
+  // 2. Filter Sessions for Current Week
+  const weekSessions = sessions.filter(s => weekDateSet.has(s.date));
+
+  // 3. Update Quick Stats
+  if (summaryTotalSessions) {
+    summaryTotalSessions.textContent = weekSessions.length;
+  }
+
+  if (summaryTotalSessionHours) {
+    const totalMinutes = weekSessions.reduce((acc, s) => acc + (parseInt(s.duration, 10) || 0), 0);
+    summaryTotalSessionHours.textContent = (totalMinutes / 60).toFixed(1) + " hrs";
+  }
+
+  if (summaryTopSubject) {
+    const subjectCounts = {};
+    weekSessions.forEach(s => {
+      if (s.subjectId) {
+        subjectCounts[s.subjectId] = (subjectCounts[s.subjectId] || 0) + 1;
+      }
+    });
+
+    let topSubjectId = null;
+    let highestCount = 0;
+    for (const [subjId, count] of Object.entries(subjectCounts)) {
+      if (count > highestCount) {
+        highestCount = count;
+        topSubjectId = subjId;
+      }
+    }
+
+    if (topSubjectId) {
+      const topSubj = subjects.find(s => s.id === topSubjectId);
+      summaryTopSubject.textContent = topSubj ? (topSubj.code || topSubj.name) : "—";
+    } else {
+      summaryTopSubject.textContent = "—";
+    }
+  }
+
+  if (summaryTodaySessions) {
+    const todayStr = formatISODate(new Date());
+    summaryTodaySessions.textContent = sessions.filter(s => s.date === todayStr).length;
+  }
+
+  // Set default active mobile tab: if today is in this week, select today's day; otherwise Monday (0)
+  const todayIndexInWeek = weekDates.findIndex(d => d.isToday);
+  if (currentWeekOffset === 0 && todayIndexInWeek !== -1) {
+    activeMobileDayIndex = todayIndexInWeek;
+  } else if (activeMobileDayIndex < 0 || activeMobileDayIndex > 6) {
+    activeMobileDayIndex = 0;
+  }
+
+  // 4. Render Mobile Day Tabs
+  if (plannerMobileDayTabs) {
+    plannerMobileDayTabs.innerHTML = weekDates.map((day) => {
+      const daySessionsCount = weekSessions.filter(s => s.date === day.dateStr).length;
+      const isSelected = day.index === activeMobileDayIndex;
+      return `
+        <button type="button" 
+          class="planner-day-tab ${isSelected ? 'active' : ''} ${day.isToday ? 'is-today' : ''}" 
+          data-day-index="${day.index}" 
+          role="tab" 
+          aria-selected="${isSelected ? 'true' : 'false'}"
+          aria-label="${day.dayFull}, ${day.monthShort} ${day.dayNum}, ${daySessionsCount} sessions">
+          <span class="tab-day-name">${day.dayShort}</span>
+          <span class="tab-day-num">${day.dayNum}</span>
+          <span class="tab-count-badge">${daySessionsCount}</span>
+        </button>
+      `;
+    }).join("");
+
+    // Mobile tabs click switcher
+    plannerMobileDayTabs.querySelectorAll(".planner-day-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const index = parseInt(tab.dataset.dayIndex, 10);
+        if (isNaN(index)) return;
+        activeMobileDayIndex = index;
+
+        // Update tabs active state
+        plannerMobileDayTabs.querySelectorAll(".planner-day-tab").forEach(t => {
+          t.classList.remove("active");
+          t.setAttribute("aria-selected", "false");
+        });
+        tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
+
+        // Update columns active state on mobile
+        weeklyPlannerGrid.querySelectorAll(".planner-day-col").forEach(col => {
+          if (parseInt(col.dataset.dayIndex, 10) === activeMobileDayIndex) {
+            col.classList.add("mobile-active");
+          } else {
+            col.classList.remove("mobile-active");
+          }
+        });
+      });
+    });
+  }
+
+  // 5. Render 7-Day Grid (Monday to Sunday)
+  weeklyPlannerGrid.innerHTML = weekDates.map((day) => {
+    const daySessions = weekSessions.filter(s => s.date === day.dateStr);
+    daySessions.sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
+
+    const isMobileActive = day.index === activeMobileDayIndex;
+
+    return `
+      <div class="planner-day-col ${day.isToday ? 'is-today' : ''} ${isMobileActive ? 'mobile-active' : ''}" data-day-index="${day.index}">
+        
+        <!-- Day Column Header -->
+        <div class="day-col-header">
+          <div class="day-header-left">
+            <span class="day-name-label">${day.dayShort}</span>
+            <span class="day-date-number">${day.monthShort} ${day.dayNum}</span>
+          </div>
+          <div class="day-badge-wrap">
+            ${day.isToday ? '<span class="today-indicator-pill">Today</span>' : ''}
+            <span class="day-count-badge" title="${daySessions.length} session${daySessions.length === 1 ? '' : 's'} scheduled">${daySessions.length}</span>
+          </div>
+        </div>
+
+        <!-- Day Sessions List Body -->
+        <div class="day-col-body">
+          ${
+            daySessions.length === 0
+              ? `
+                <button type="button" class="empty-day-slot" data-date="${day.dateStr}" aria-label="Add study session for ${day.dayFull}, ${day.monthShort} ${day.dayNum}">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>+ Add Session</span>
+                </button>
+              `
+              : daySessions.map(renderPlannerSessionCard).join("")
+          }
+        </div>
+
+        <!-- Quick Add Button at Bottom of Column (if column has sessions) -->
+        ${
+          daySessions.length > 0
+            ? `
+              <button type="button" class="day-col-add-btn" data-date="${day.dateStr}" aria-label="Add another session for ${day.dayFull}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Add Session</span>
+              </button>
+            `
+            : ''
+        }
+
+      </div>
+    `;
+  }).join("");
+}
+
+/**
+ * Render individual session card within a day column
+ */
+function renderPlannerSessionCard(session) {
+  const subject = subjects.find(s => s.id === session.subjectId);
+  const colorClass = subject && subject.color ? subject.color : "cs";
+  const subjectLabel = subject ? (subject.code || subject.name) : "Course";
+  const formattedStart = formatTime12Hour(session.startTime);
+  const formattedEnd = calculateEndTime(session.startTime, session.duration);
+
+  return `
+    <div class="planner-session-card subj-${escapeHtml(colorClass)}" data-session-id="${escapeHtml(session.id)}">
+      <div class="session-card-header">
+        <span class="session-subject-tag subject-tag-${escapeHtml(colorClass)}">
+          ${escapeHtml(subjectLabel)}
+        </span>
+        <div class="session-actions-menu">
+          <button type="button" class="session-action-btn edit-session-btn" data-id="${escapeHtml(session.id)}" title="Edit Session" aria-label="Edit study session">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+          </button>
+          <button type="button" class="session-action-btn delete delete-session-btn" data-id="${escapeHtml(session.id)}" title="Delete Session" aria-label="Delete study session">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="session-time-row">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>${escapeHtml(formattedStart)}${formattedEnd ? ' – ' + escapeHtml(formattedEnd) : ''}</span>
+        <span class="session-duration-tag">${session.duration}m</span>
+      </div>
+
+      <div class="session-card-title">${escapeHtml(session.title)}</div>
+      
+      ${session.notes ? `<div class="session-card-notes">${escapeHtml(session.notes)}</div>` : ''}
+    </div>
+  `;
+}
+
+/**
+ * Populate Subject dropdown in Study Session Add/Edit Modal
+ */
+function populateSessionModalSubjectSelect(selectedSubjectId = "") {
+  const subjectSelect = document.getElementById("sessionSubjectSelect");
+  if (!subjectSelect) return;
+
+  subjectSelect.innerHTML = `<option value="">Select a course / subject...</option>`;
+  if (subjects && subjects.length > 0) {
+    subjects.forEach((subj) => {
+      const opt = document.createElement("option");
+      opt.value = subj.id;
+      opt.textContent = `${subj.code ? subj.code + " — " : ""}${subj.name}`;
+      if (subj.id === selectedSubjectId) {
+        opt.selected = true;
+      }
+      subjectSelect.appendChild(opt);
+    });
+  } else {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "No subjects found. Please add a subject first.";
+    opt.disabled = true;
+    subjectSelect.appendChild(opt);
+  }
+}
+
+/**
+ * Open Study Session Add / Edit Modal
+ */
+function openSessionModal(sessionId = null, prefillDate = null) {
+  const modalBackdrop = document.getElementById("sessionModalBackdrop");
+  const modalTitle = document.getElementById("sessionModalTitle");
+  const idInput = document.getElementById("sessionFormId");
+  const titleInput = document.getElementById("sessionTitleInput");
+  const subjectSelect = document.getElementById("sessionSubjectSelect");
+  const dateInput = document.getElementById("sessionDateInput");
+  const startTimeInput = document.getElementById("sessionStartTimeInput");
+  const durationSelect = document.getElementById("sessionDurationSelect");
+  const notesInput = document.getElementById("sessionNotesInput");
+
+  if (!modalBackdrop) return;
+
+  clearSessionFormErrors();
+
+  if (sessionId) {
+    // Edit Session Mode
+    const session = sessions.find(s => s.id === sessionId);
+    if (!session) return;
+
+    if (modalTitle) modalTitle.textContent = "Edit Study Session";
+    if (idInput) idInput.value = session.id;
+    if (titleInput) titleInput.value = session.title;
+
+    populateSessionModalSubjectSelect(session.subjectId);
+
+    if (dateInput) dateInput.value = session.date;
+    if (startTimeInput) startTimeInput.value = session.startTime;
+    if (durationSelect) durationSelect.value = String(session.duration || "60");
+    if (notesInput) notesInput.value = session.notes || "";
+  } else {
+    // Add Session Mode
+    if (modalTitle) modalTitle.textContent = "Add Study Session";
+    if (idInput) idInput.value = "";
+    if (titleInput) titleInput.value = "";
+
+    populateSessionModalSubjectSelect("");
+
+    // Determine initial date
+    if (dateInput) {
+      if (prefillDate) {
+        dateInput.value = prefillDate;
+      } else {
+        const weekDates = getWeekDates(currentWeekOffset);
+        const todayDateStr = formatISODate(new Date());
+        const hasToday = weekDates.some(d => d.dateStr === todayDateStr);
+        dateInput.value = hasToday ? todayDateStr : weekDates[0].dateStr;
+      }
+    }
+
+    if (startTimeInput) startTimeInput.value = "10:00";
+    if (durationSelect) durationSelect.value = "60";
+    if (notesInput) notesInput.value = "";
+  }
+
+  modalBackdrop.classList.add("active");
+  if (titleInput) setTimeout(() => titleInput.focus(), 60);
+}
+
+/**
+ * Close Study Session Modal
+ */
+function closeSessionModal() {
+  const modalBackdrop = document.getElementById("sessionModalBackdrop");
+  if (modalBackdrop) modalBackdrop.classList.remove("active");
+  clearSessionFormErrors();
+}
+
+/**
+ * Clear all Session Form validation error messages and styling
+ */
+function clearSessionFormErrors() {
+  const errorIds = [
+    "sessionTitleError",
+    "sessionSubjectError",
+    "sessionDateError",
+    "sessionStartTimeError",
+    "sessionDurationError",
+    "sessionNotesError"
+  ];
+
+  errorIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = "";
+  });
+
+  const inputIds = [
+    "sessionTitleInput",
+    "sessionSubjectSelect",
+    "sessionDateInput",
+    "sessionStartTimeInput",
+    "sessionDurationSelect",
+    "sessionNotesInput"
+  ];
+
+  inputIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("input-error");
+  });
+}
+
+/**
+ * Handle Study Session Form Save with Strict Validation and LocalStorage Save
+ */
+function handleSaveSession(e) {
+  e.preventDefault();
+  clearSessionFormErrors();
+
+  const idInput = document.getElementById("sessionFormId");
+  const titleInput = document.getElementById("sessionTitleInput");
+  const subjectSelect = document.getElementById("sessionSubjectSelect");
+  const dateInput = document.getElementById("sessionDateInput");
+  const startTimeInput = document.getElementById("sessionStartTimeInput");
+  const durationSelect = document.getElementById("sessionDurationSelect");
+  const notesInput = document.getElementById("sessionNotesInput");
+
+  const id = idInput?.value.trim() || "";
+  const title = titleInput?.value.trim() || "";
+  const subjectId = subjectSelect?.value.trim() || "";
+  const date = dateInput?.value.trim() || "";
+  const startTime = startTimeInput?.value.trim() || "";
+  const durationVal = durationSelect?.value.trim() || "60";
+  const notes = notesInput?.value.trim() || "";
+
+  let isValid = true;
+
+  // 1. Validate Topic / Title
+  if (!title) {
+    showFieldError("sessionTitleInput", "sessionTitleError", "Please enter a study topic or title.");
+    isValid = false;
+  } else if (title.length < 2) {
+    showFieldError("sessionTitleInput", "sessionTitleError", "Topic must be at least 2 characters.");
+    isValid = false;
+  }
+
+  // 2. Validate Subject
+  if (!subjectId) {
+    showFieldError("sessionSubjectSelect", "sessionSubjectError", "Please select a course / subject.");
+    isValid = false;
+  } else if (!subjects.some(s => s.id === subjectId)) {
+    showFieldError("sessionSubjectSelect", "sessionSubjectError", "Selected subject is no longer available.");
+    isValid = false;
+  }
+
+  // 3. Validate Date
+  if (!date) {
+    showFieldError("sessionDateInput", "sessionDateError", "Please choose a session date.");
+    isValid = false;
+  } else if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    showFieldError("sessionDateInput", "sessionDateError", "Invalid date format.");
+    isValid = false;
+  }
+
+  // 4. Validate Start Time
+  if (!startTime) {
+    showFieldError("sessionStartTimeInput", "sessionStartTimeError", "Please specify a start time.");
+    isValid = false;
+  } else if (!/^\d{1,2}:\d{2}$/.test(startTime)) {
+    showFieldError("sessionStartTimeInput", "sessionStartTimeError", "Invalid time format (HH:MM).");
+    isValid = false;
+  }
+
+  // 5. Validate Duration
+  const durationNum = parseInt(durationVal, 10);
+  if (isNaN(durationNum) || durationNum <= 0) {
+    showFieldError("sessionDurationSelect", "sessionDurationError", "Please select a valid duration.");
+    isValid = false;
+  }
+
+  if (!isValid) return;
+
+  if (id) {
+    // Edit existing session
+    const session = sessions.find(s => s.id === id);
+    if (session) {
+      session.title = title;
+      session.subjectId = subjectId;
+      session.date = date;
+      session.startTime = startTime;
+      session.duration = durationNum;
+      session.notes = notes;
+    }
+  } else {
+    // Add new session
+    const newSession = {
+      id: "sess-" + Date.now(),
+      title,
+      subjectId,
+      date,
+      startTime,
+      duration: durationNum,
+      notes
+    };
+    sessions.push(newSession);
+  }
+
+  // Persist updated sessions to LocalStorage
+  if (typeof StudyFlowStorage !== "undefined") {
+    StudyFlowStorage.saveSessions(sessions);
+  }
+
+  closeSessionModal();
+  renderWeeklyPlanner();
+}
+
+/**
+ * Open Study Session Delete Confirmation Modal
+ */
+function openDeleteSessionModal(sessionId) {
+  const session = sessions.find(s => s.id === sessionId);
+  if (!session) return;
+
+  sessionIdToDelete = sessionId;
+
+  const confirmText = document.getElementById("deleteSessionConfirmText");
+  if (confirmText) {
+    confirmText.textContent = `Are you sure you want to delete "${session.title}"? This action cannot be undone.`;
+  }
+
+  const modalBackdrop = document.getElementById("deleteSessionModalBackdrop");
+  if (modalBackdrop) modalBackdrop.classList.add("active");
+}
+
+/**
+ * Close Study Session Delete Confirmation Modal
+ */
+function closeDeleteSessionModal() {
+  sessionIdToDelete = null;
+  const modalBackdrop = document.getElementById("deleteSessionModalBackdrop");
+  if (modalBackdrop) modalBackdrop.classList.remove("active");
+}
+
+/**
+ * Confirm and execute session deletion
+ */
+function handleConfirmDeleteSession() {
+  if (!sessionIdToDelete) return;
+
+  sessions = sessions.filter(s => s.id !== sessionIdToDelete);
+
+  // Persist updated sessions to LocalStorage
+  if (typeof StudyFlowStorage !== "undefined") {
+    StudyFlowStorage.saveSessions(sessions);
+  }
+
+  closeDeleteSessionModal();
+  renderWeeklyPlanner();
 }

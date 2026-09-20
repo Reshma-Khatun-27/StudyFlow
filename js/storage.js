@@ -11,6 +11,7 @@ const StudyFlowStorage = (() => {
   const KEYS = {
     SUBJECTS: "studyflow_subjects",
     TASKS: "studyflow_tasks",
+    SESSIONS: "studyflow_sessions",
     INITIALIZED: "studyflow_initialized"
   };
 
@@ -154,6 +155,62 @@ const StudyFlowStorage = (() => {
   }
 
   /**
+   * Load weekly study planner sessions from LocalStorage.
+   * Gracefully falls back to default seed sessions if storage is empty or corrupted.
+   *
+   * @param {Array} defaultSessions - Default sessions array to seed if storage is empty
+   * @returns {Array} List of session objects
+   */
+  function loadSessions(defaultSessions = []) {
+    if (!isAvailable()) {
+      return cloneData(defaultSessions);
+    }
+
+    try {
+      const raw = window.localStorage.getItem(KEYS.SESSIONS);
+      if (!raw) {
+        // First-time visit: seed default sessions and save
+        const seeded = cloneData(defaultSessions);
+        saveSessions(seeded);
+        return seeded;
+      }
+
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed;
+      } else {
+        console.warn("StudyFlow: Stored sessions data is not an array. Restoring defaults.");
+        return cloneData(defaultSessions);
+      }
+    } catch (err) {
+      console.error("StudyFlow: Failed to parse stored sessions. Restoring defaults.", err);
+      return cloneData(defaultSessions);
+    }
+  }
+
+  /**
+   * Save study sessions to LocalStorage.
+   *
+   * @param {Array} sessions - List of sessions to save
+   * @returns {boolean} True if saved successfully, false otherwise
+   */
+  function saveSessions(sessions) {
+    if (!isAvailable()) return false;
+
+    try {
+      if (!Array.isArray(sessions)) {
+        console.error("StudyFlow: Cannot save non-array sessions to storage.");
+        return false;
+      }
+      window.localStorage.setItem(KEYS.SESSIONS, JSON.stringify(sessions));
+      return true;
+    } catch (err) {
+      console.error("StudyFlow: Error saving sessions to LocalStorage (quota exceeded?).", err);
+      return false;
+    }
+  }
+
+  /**
    * Clear all StudyFlow persistent storage (useful for testing or resetting defaults)
    */
   function clearAll() {
@@ -161,6 +218,7 @@ const StudyFlowStorage = (() => {
     try {
       window.localStorage.removeItem(KEYS.SUBJECTS);
       window.localStorage.removeItem(KEYS.TASKS);
+      window.localStorage.removeItem(KEYS.SESSIONS);
       window.localStorage.removeItem(KEYS.INITIALIZED);
     } catch (err) {
       console.error("StudyFlow: Error clearing LocalStorage.", err);
@@ -175,6 +233,8 @@ const StudyFlowStorage = (() => {
     saveSubjects,
     loadTasks,
     saveTasks,
+    loadSessions,
+    saveSessions,
     clearAll
   };
 })();
