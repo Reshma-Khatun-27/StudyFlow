@@ -567,6 +567,128 @@
         </div>
         <!-- End of View 2: Subjects Workspace -->
 
+        <!-- ====================================================================
+             View 3: Tasks Workspace
+             ==================================================================== -->
+        <div id="tasksView" class="app-view" aria-label="Tasks Workspace" hidden>
+          
+          <!-- Tasks Header -->
+          <div class="view-header">
+            <div class="view-header-text">
+              <div class="view-pill-wrap">
+                <span class="view-pill">
+                  <span aria-hidden="true">📋</span> Task Management
+                </span>
+                <span class="view-meta-text">Academic Assignments & Coursework</span>
+              </div>
+              <h2 class="view-title">Task Manager</h2>
+              <p class="view-subtitle">Organize, prioritize, and track completion of your academic deadlines and study tasks.</p>
+            </div>
+            <div class="view-header-actions">
+              <button type="button" class="btn-primary" id="openAddTaskBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Add New Task</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tasks Quick Stats -->
+          <div class="tasks-summary-bar">
+            <div class="summary-stat-card">
+              <span class="stat-label">Total Tasks</span>
+              <span class="stat-value" id="summaryTotalTasks">0</span>
+            </div>
+            <div class="summary-stat-card">
+              <span class="stat-label">Completed</span>
+              <span class="stat-value text-emerald" id="summaryCompletedTasks">0</span>
+            </div>
+            <div class="summary-stat-card">
+              <span class="stat-label">Due Today</span>
+              <span class="stat-value text-amber" id="summaryDueTodayTasks">0</span>
+            </div>
+            <div class="summary-stat-card">
+              <span class="stat-label">Overdue</span>
+              <span class="stat-value text-rose" id="summaryOverdueTasks">0</span>
+            </div>
+          </div>
+
+          <!-- Filter & Search Controls Bar -->
+          <div class="tasks-controls-card">
+            <div class="tasks-search-wrapper">
+              <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="taskSearchInput" class="task-search-input" placeholder="Search tasks by title or notes..." aria-label="Search tasks">
+              <button type="button" id="clearTaskSearchBtn" class="clear-search-btn" style="display: none;" aria-label="Clear search">✕</button>
+            </div>
+
+            <div class="tasks-filters-group">
+              <!-- Subject Filter -->
+              <div class="filter-select-wrapper">
+                <label for="taskSubjectFilter" class="filter-label">Subject:</label>
+                <select id="taskSubjectFilter" class="task-filter-select" aria-label="Filter tasks by subject">
+                  <option value="all">All Subjects</option>
+                  <!-- Populated dynamically via JS -->
+                </select>
+              </div>
+
+              <!-- Priority Filter -->
+              <div class="filter-select-wrapper">
+                <label for="taskPriorityFilter" class="filter-label">Priority:</label>
+                <select id="taskPriorityFilter" class="task-filter-select" aria-label="Filter tasks by priority">
+                  <option value="all">All Priorities</option>
+                  <option value="high">High Priority</option>
+                  <option value="medium">Medium Priority</option>
+                  <option value="low">Low Priority</option>
+                </select>
+              </div>
+
+              <!-- Status Filter -->
+              <div class="filter-select-wrapper">
+                <label for="taskStatusFilter" class="filter-label">Status:</label>
+                <select id="taskStatusFilter" class="task-filter-select" aria-label="Filter tasks by status">
+                  <option value="all">All Statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="completed">Completed</option>
+                  <option value="due_today">Due Today</option>
+                  <option value="overdue">Overdue</option>
+                  <option value="upcoming">Upcoming</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tasks List Container -->
+          <div class="tasks-manager-list" id="tasksManagerList">
+            <!-- Dynamically populated via JavaScript -->
+          </div>
+
+          <!-- Empty State (shown when no tasks match filters) -->
+          <div class="tasks-empty-state" id="tasksEmptyState" style="display: none;">
+            <div class="empty-icon-wrap">
+              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 11 3 3L22 4"/>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+            </div>
+            <h3 id="tasksEmptyTitle">No tasks found</h3>
+            <p id="tasksEmptyDesc">There are no tasks matching your current filters. Add a new task or adjust your search.</p>
+            <button type="button" class="btn-primary" id="emptyAddTaskBtn">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Add a New Task</span>
+            </button>
+          </div>
+
+        </div>
+        <!-- End of View 3: Tasks Workspace -->
+
       </main>
 
       <!-- App Footer -->
@@ -709,6 +831,108 @@
       <div class="modal-footer" style="justify-content: center; margin-top: 1.5rem;">
         <button type="button" class="btn-secondary" id="cancelDeleteBtn">Cancel</button>
         <button type="button" class="btn-danger" id="confirmDeleteBtn">Yes, Delete Subject</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       Task Add / Edit Modal
+       ==================================================================== -->
+  <div class="modal-backdrop" id="taskModalBackdrop" aria-hidden="true">
+    <div class="modal-dialog" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="taskModalTitle">Add New Task</h3>
+          <p class="modal-subtitle">Assign a subject, set priority, due date, and track completion.</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeTaskModalBtn" aria-label="Close modal">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="taskForm" class="modal-form" novalidate>
+        <input type="hidden" id="taskFormId" value="">
+
+        <div class="form-group">
+          <label for="taskTitleInput" class="form-label">Task Title <span class="required-star">*</span></label>
+          <input type="text" id="taskTitleInput" class="form-input" placeholder="e.g. Complete Physics Lab Report" required maxlength="100">
+          <span class="form-error" id="taskTitleError"></span>
+        </div>
+
+        <div class="form-row form-row-2">
+          <div class="form-group">
+            <label for="taskSubjectSelect" class="form-label">Assign Subject <span class="required-star">*</span></label>
+            <select id="taskSubjectSelect" class="form-input" required>
+              <option value="">Select a subject...</option>
+              <!-- Dynamically populated via JS from subjects -->
+            </select>
+            <span class="form-error" id="taskSubjectError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="taskPrioritySelect" class="form-label">Priority Level <span class="required-star">*</span></label>
+            <select id="taskPrioritySelect" class="form-input" required>
+              <option value="low">Low Priority</option>
+              <option value="medium" selected>Medium Priority</option>
+              <option value="high">High Priority</option>
+            </select>
+            <span class="form-error" id="taskPriorityError"></span>
+          </div>
+        </div>
+
+        <div class="form-row form-row-2">
+          <div class="form-group">
+            <label for="taskDueDateInput" class="form-label">Due Date <span class="required-star">*</span></label>
+            <input type="date" id="taskDueDateInput" class="form-input" required>
+            <span class="form-error" id="taskDueDateError"></span>
+          </div>
+
+          <div class="form-group" style="justify-content: flex-end; padding-bottom: 0.5rem;">
+            <label class="checkbox-label" for="taskCompletedCheckbox" style="display: inline-flex; align-items: center; gap: 0.65rem; cursor: pointer; user-select: none;">
+              <input type="checkbox" id="taskCompletedCheckbox" class="task-checkbox" style="width: 20px; height: 20px;">
+              <span style="font-size: 0.875rem; font-weight: 600; color: var(--text-main);">Mark as Completed</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="taskNotesInput" class="form-label">Notes & Instructions (Optional)</label>
+          <textarea id="taskNotesInput" class="form-textarea" rows="2" placeholder="e.g. Chapter 4 problem set 1-12, focus on electromagnetic flux." maxlength="250"></textarea>
+          <span class="form-error" id="taskNotesError"></span>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelTaskModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveTaskBtn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       Delete Task Confirmation Modal
+       ==================================================================== -->
+  <div class="modal-backdrop" id="deleteTaskModalBackdrop" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-sm" id="deleteTaskModal" role="dialog" aria-modal="true" aria-labelledby="deleteTaskModalTitle">
+      <div class="modal-icon-header danger">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18"></path>
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+          <line x1="10" y1="11" x2="10" y2="17"></line>
+          <line x1="14" y1="11" x2="14" y2="17"></line>
+        </svg>
+      </div>
+      <h3 class="modal-title" id="deleteTaskModalTitle" style="text-align: center;">Delete Task?</h3>
+      <p class="modal-subtitle" style="text-align: center;" id="deleteTaskConfirmText">
+        Are you sure you want to delete this task? This action cannot be undone.
+      </p>
+      <div class="modal-footer" style="justify-content: center; margin-top: 1.5rem;">
+        <button type="button" class="btn-secondary" id="cancelDeleteTaskBtn">Cancel</button>
+        <button type="button" class="btn-danger" id="confirmDeleteTaskBtn">Yes, Delete Task</button>
       </div>
     </div>
   </div>

@@ -40,15 +40,27 @@ In this stage, the full Subjects management system has been implemented with in-
 - **Summary Metrics**: Quick counters for Total Subjects, Average Progress, Total Study Hours, and Active Pending Tasks.
 - **Add & Edit Modal**: Dedicated form with validation for name, code, description, progress range (0-100%), hours, and task counts.
 - **Delete Confirmation Dialog**: Accessible confirmation dialog to prevent accidental subject removal.
-- **Dynamic Badge**: Live counter on the sidebar navigation reflecting total active subjects.
+### Stage 4: Task Manager
+In this stage, the full coursework Task Manager has been implemented with in-memory JavaScript data:
+- **View Navigation**: Fast switching between the **Dashboard**, **Subjects**, and **Tasks** workspaces via the sidebar.
+- **Task Visual States**: Clear visual differentiation for **Pending**, **Completed** (strikethrough styling + green badge), **Due Today** (amber clock pill), **Overdue** (red alert badge), and **Upcoming** (sky calendar badge).
+- **Search & Filter Controls**:
+  - Live text search across task titles, notes, and course names.
+  - Priority filter: `All`, `High`, `Medium`, `Low`.
+  - Status filter: `All`, `Pending`, `Completed`, `Due Today`, `Overdue`, `Upcoming`.
+  - Subject filter: `All`, plus dynamic subjects populated from enrolled courses.
+- **Interactive Checkboxes**: Instant toggle of task completion state with immediate visual update and summary stat recalculation.
+- **Add & Edit Modal**: Dedicated form with validation for task title, subject selection, priority, and due date.
+- **Delete Confirmation Dialog**: Custom modal preventing accidental task deletion.
+- **Dynamic Sidebar Badge**: Shows active pending tasks count in real time.
 
 ---
 
 ## 🛠️ Tech Stack
 
 - **HTML5**: Semantic document hierarchy (`<aside>`, `<main>`, `<section>`, `<article>`, `<footer>`, `<dialog>`).
-- **CSS3**: Custom design system using CSS Custom Properties (deep violet/indigo theme), CSS Grid, Flexbox, modals, and media queries.
-- **Vanilla JavaScript**: In-memory state management, CRUD handlers, form validation, dynamic date, greeting, and mobile drawer.
+- **CSS3**: Custom design system using CSS Custom Properties (deep violet/indigo theme), CSS Grid, Flexbox, modals, custom badges, and media queries.
+- **Vanilla JavaScript**: In-memory state management, date classification, CRUD handlers, form validation, dynamic search/filtering, and mobile drawer.
 
 ---
 
@@ -56,11 +68,11 @@ In this stage, the full Subjects management system has been implemented with in-
 
 ```text
 StudyFlow/
-├── index.html          # Main HTML5 entry point with dashboard & subjects workspaces
+├── index.html          # Main HTML5 entry point with dashboard, subjects & tasks workspaces
 ├── css/
-│   └── style.css       # Design system, cards, subject grid, modals & responsive styles
+│   └── style.css       # Design system, cards, subject grid, task manager, modals & responsive styles
 ├── js/
-│   └── app.js          # Client-side UI interactivity, view routing & subject CRUD operations
+│   └── app.js          # Client-side UI interactivity, view routing, subjects & tasks CRUD operations
 ├── assets/
 │   └── logo.svg        # Vector logo asset
 └── README.md           # Project documentation and guide
@@ -72,8 +84,9 @@ StudyFlow/
 
 1. Open the project folder `StudyFlow`.
 2. Double-click `index.html` to view it in any modern browser (Chrome, Edge, Firefox, Safari).
-3. Click **Subjects** in the sidebar to view, add, edit, or delete enrolled courses.
-4. Resize the window or use Developer Tools (F12) to test responsive layouts on tablet and mobile viewports.
+3. Click **Tasks** in the sidebar to view, add, edit, filter, or delete assignments.
+4. Click **Subjects** to manage courses, or **Dashboard** to view the daily study overview.
+5. Resize the window or use Developer Tools (F12) to test responsive layouts on tablet and mobile viewports.
 
 ---
 
@@ -82,6 +95,7 @@ StudyFlow/
 - [x] **Stage 1**: Initial Project Setup & Directory Scaffolding.
 - [x] **Stage 2**: Main Dashboard UI & Responsive Layout.
 - [x] **Stage 3**: Course & Subject Management (In-Memory CRUD).
-- [ ] **Stage 4**: Task Management & LocalStorage Persistence.
+- [x] **Stage 4**: Task Management (In-Memory CRUD, Visual States, Filters & Search).
 - [ ] **Stage 5**: Interactive Pomodoro Focus Timer.
 - [ ] **Stage 6**: Gamification (XP, Badges & Streaks).
+- [ ] **Stage 7**: LocalStorage Persistence.
