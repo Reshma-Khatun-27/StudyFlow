@@ -273,7 +273,7 @@
               <p class="metric-subtext">Personal best streak this term!</p>
             </article>
 
-            <!-- Card 2: Total XP -->
+            <!-- Card 2: Total XP & Level -->
             <article class="metric-card" id="cardXp">
               <div class="metric-card-top">
                 <div class="metric-icon-wrap xp" aria-hidden="true">
@@ -282,14 +282,17 @@
                     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                   </svg>
                 </div>
-                <span class="metric-trend-badge neutral">⚡ Level 6</span>
+                <span class="metric-trend-badge neutral" id="cardXpLevelBadge">⚡ LEVEL 3</span>
               </div>
-              <div class="metric-title">Total Earned XP</div>
+              <div class="metric-title" id="cardXpTitle">Current Level & XP</div>
               <div class="metric-value-row">
-                <span class="metric-number">2,450</span>
-                <span class="metric-unit">XP</span>
+                <span class="metric-number" id="cardXpCurrent">820</span>
+                <span class="metric-unit" id="cardXpTarget">/ 1,000 XP</span>
               </div>
-              <p class="metric-subtext">350 XP needed for Level 7 Scholar</p>
+              <div class="metric-progress-track" aria-hidden="true">
+                <div class="metric-progress-fill indigo" id="cardXpProgressFill" style="width: 82%;"></div>
+              </div>
+              <p class="metric-subtext" id="cardXpSubtext">180 XP needed for Level 4</p>
             </article>
 
             <!-- Card 3: Weekly Study Hours -->
@@ -1389,6 +1392,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Floating Gamification & XP Toast Container -->
+  <div class="xp-toast-container" id="xpToastContainer" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Storage Utility Module -->
   <script src="js/storage.js"></script>

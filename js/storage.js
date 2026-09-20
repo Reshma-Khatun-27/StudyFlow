@@ -15,6 +15,7 @@ const StudyFlowStorage = (() => {
     TIMER_LOGS: "studyflow_timer_logs",
     TIMER_STATE: "studyflow_timer_state",
     TOTAL_STUDY_HOURS: "studyflow_total_study_hours",
+    GAMIFICATION: "studyflow_gamification",
     INITIALIZED: "studyflow_initialized"
   };
 
@@ -331,6 +332,104 @@ const StudyFlowStorage = (() => {
   }
 
   /**
+   * Load gamification data (Level, XP, progress, awarded tasks) from LocalStorage.
+   * Gracefully falls back to defaults if storage is empty or corrupted.
+   *
+   * @param {Object} defaultData - Optional defaults object
+   * @returns {Object} Gamification state object
+   */
+  function loadGamification(defaultData = null) {
+    const fallback = defaultData || {
+      level: 3,
+      currentXp: 820,
+      totalXp: 2820,
+      xpPerLevel: 1000,
+      awardedTaskIds: ["task1", "task2", "task3"]
+    };
+
+    if (!isAvailable()) {
+      return cloneData(fallback);
+    }
+
+    try {
+      const raw = window.localStorage.getItem(KEYS.GAMIFICATION);
+      if (!raw) {
+        saveGamification(fallback);
+        return cloneData(fallback);
+      }
+
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return {
+          level: Math.max(1, parseInt(parsed.level, 10) || 1),
+          currentXp: Math.max(0, parseInt(parsed.currentXp, 10) || 0),
+          totalXp: Math.max(0, parseInt(parsed.totalXp, 10) || 0),
+          xpPerLevel: Math.max(100, parseInt(parsed.xpPerLevel, 10) || 1000),
+          awardedTaskIds: Array.isArray(parsed.awardedTaskIds) ? parsed.awardedTaskIds : []
+        };
+      } else {
+        console.warn("StudyFlow: Stored gamification data is invalid. Restoring defaults.");
+        return cloneData(fallback);
+      }
+    } catch (err) {
+      console.error("StudyFlow: Failed to parse gamification data. Restoring defaults.", err);
+      return cloneData(fallback);
+    }
+  }
+
+  /**
+   * Save gamification state to LocalStorage.
+   *
+   * @param {Object} data - Gamification state object
+   * @returns {boolean} True if saved successfully
+   */
+  function saveGamification(data) {
+    if (!isAvailable()) return false;
+    try {
+      if (!data || typeof data !== "object") return false;
+      window.localStorage.setItem(KEYS.GAMIFICATION, JSON.stringify(data));
+      return true;
+    } catch (err) {
+      console.error("StudyFlow: Error saving gamification state.", err);
+      return false;
+    }
+  }
+
+  /**
+   * Convenience: load current XP
+   */
+  function loadXP() {
+    const g = loadGamification();
+    return g.currentXp;
+  }
+
+  /**
+   * Convenience: save current XP
+   */
+  function saveXP(xp) {
+    const g = loadGamification();
+    g.currentXp = Math.max(0, parseInt(xp, 10) || 0);
+    return saveGamification(g);
+  }
+
+  /**
+   * Convenience: load current level
+   */
+  function loadLevel() {
+    const g = loadGamification();
+    return g.level;
+  }
+
+  /**
+   * Convenience: save current level
+   */
+  function saveLevel(lvl) {
+    const g = loadGamification();
+    g.level = Math.max(1, parseInt(lvl, 10) || 1);
+    return saveGamification(g);
+  }
+
+  /**
    * Clear all StudyFlow persistent storage (useful for testing or resetting defaults)
    */
   function clearAll() {
@@ -342,6 +441,7 @@ const StudyFlowStorage = (() => {
       window.localStorage.removeItem(KEYS.TIMER_LOGS);
       window.localStorage.removeItem(KEYS.TIMER_STATE);
       window.localStorage.removeItem(KEYS.TOTAL_STUDY_HOURS);
+      window.localStorage.removeItem(KEYS.GAMIFICATION);
       window.localStorage.removeItem(KEYS.INITIALIZED);
     } catch (err) {
       console.error("StudyFlow: Error clearing LocalStorage.", err);
@@ -364,6 +464,12 @@ const StudyFlowStorage = (() => {
     saveTimerState,
     loadTotalStudyHours,
     saveTotalStudyHours,
+    loadGamification,
+    saveGamification,
+    loadXP,
+    saveXP,
+    loadLevel,
+    saveLevel,
     clearAll
   };
 })();

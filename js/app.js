@@ -377,6 +377,13 @@ let taskFilters = {
   status: "all"
 };
 
+// Active tracking for Gamification & XP System
+const XP_PER_LEVEL = 1000;
+let userLevel = 3;
+let currentXp = 820;
+let totalXp = 2820;
+let awardedTaskIds = ["task1", "task2", "task3"];
+
 // ============================================================================
 // Initialization on DOM Load
 // ============================================================================
@@ -392,6 +399,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initTasksFeature();
   initWeeklyPlannerFeature();
   initTimerFeature();
+  initGamificationFeature();
 });
 
 // ============================================================================
@@ -471,6 +479,7 @@ function switchView(viewName) {
     dashboardView.hidden = false;
     dashboardView.classList.add("active");
     if (navDashboard) navDashboard.classList.add("active");
+    updateDashboardGamificationDisplay();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
@@ -1015,6 +1024,18 @@ function handleToggleTaskComplete(taskId) {
 
   task.completed = !task.completed;
 
+  // Award +20 XP if newly completed and not previously awarded
+  if (task.completed) {
+    const alreadyAwarded = Boolean(task.xpAwarded) || awardedTaskIds.includes(taskId);
+    if (!alreadyAwarded) {
+      task.xpAwarded = true;
+      if (!awardedTaskIds.includes(taskId)) {
+        awardedTaskIds.push(taskId);
+      }
+      awardXP(20, `Completed task: ${task.title}`);
+    }
+  }
+
   // Persist updated completion state immediately
   if (typeof StudyFlowStorage !== "undefined") {
     StudyFlowStorage.saveTasks(tasks);
@@ -1142,8 +1163,10 @@ function handleSaveTask(e) {
     // Update existing task
     const existingIndex = tasks.findIndex(t => t.id === id);
     if (existingIndex !== -1) {
+      const prev = tasks[existingIndex];
+      const newlyCompleted = !prev.completed && completed;
       tasks[existingIndex] = {
-        ...tasks[existingIndex],
+        ...prev,
         title,
         subjectId,
         priority,
@@ -1151,6 +1174,14 @@ function handleSaveTask(e) {
         completed,
         notes
       };
+      if (newlyCompleted) {
+        const alreadyAwarded = Boolean(prev.xpAwarded) || awardedTaskIds.includes(id);
+        if (!alreadyAwarded) {
+          tasks[existingIndex].xpAwarded = true;
+          if (!awardedTaskIds.includes(id)) awardedTaskIds.push(id);
+          awardXP(20, `Completed task: ${title}`);
+        }
+      }
     }
   } else {
     // Add new task
@@ -1162,9 +1193,14 @@ function handleSaveTask(e) {
       dueDate,
       completed,
       notes,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      xpAwarded: completed
     };
     tasks.unshift(newTask);
+    if (completed) {
+      awardedTaskIds.push(newTask.id);
+      awardXP(20, `Completed task: ${title}`);
+    }
   }
 
   // Persist tasks to LocalStorage
@@ -1785,13 +1821,21 @@ function initMobileSidebar() {
 function initTaskCheckboxes() {
   const checkboxes = document.querySelectorAll(".tasks-list .task-checkbox");
 
-  checkboxes.forEach((checkbox) => {
+  checkboxes.forEach((checkbox, idx) => {
     checkbox.addEventListener("change", (e) => {
       const taskItem = e.target.closest(".task-item");
       if (!taskItem) return;
 
+      const taskId = checkbox.id || `task${idx + 1}`;
+
       if (e.target.checked) {
         taskItem.classList.add("completed");
+        if (!awardedTaskIds.includes(taskId)) {
+          awardedTaskIds.push(taskId);
+          const titleEl = taskItem.querySelector(".task-title");
+          const taskTitle = titleEl ? titleEl.textContent.trim() : "Dashboard Task";
+          awardXP(20, `Completed task: ${taskTitle}`);
+        }
       } else {
         taskItem.classList.remove("completed");
       }
@@ -2840,18 +2884,21 @@ function handleTimerCompletion(shouldChime = true) {
       }
     }
 
-    // 4. Update banner
+    // 4. Award +30 XP for completing a 25m focus session
+    awardXP(30, "Completed Focus Session (25m)");
+
+    // 5. Update banner
     const subjObj = subjects.find(s => s.id === timerSelectedSubjectId);
     const subjName = subjObj ? (subjObj.code || subjObj.name) : "General Study";
 
     if (banner) {
       banner.style.display = "flex";
       if (bannerTitle) bannerTitle.textContent = "Focus Session Complete!";
-      if (bannerDesc) bannerDesc.textContent = `Excellent focus! 25 minutes logged to ${subjName}. Take a 5-minute break.`;
+      if (bannerDesc) bannerDesc.textContent = `Excellent focus! 25 minutes logged to ${subjName} (+30 XP earned). Take a 5-minute break.`;
       if (breakActionBtn) breakActionBtn.textContent = "Start 5m Break";
     }
 
-    // 5. Switch to Break Mode
+    // 6. Switch to Break Mode
     switchTimerMode(timerCycleStep === 1 ? "long-break" : "break");
 
   } else {
@@ -3058,5 +3105,238 @@ function updateDashboardStudyHoursDisplay() {
   if (progressFill) {
     const pct = Math.min(100, Math.round((totalStudyHours / 25) * 100));
     progressFill.style.width = `${pct}%`;
+  }
+}
+
+// ============================================================================
+// 10. Gamification & XP System Engine
+// ============================================================================
+
+/**
+ * Initialize gamification state from LocalStorage and sync with tasks
+ */
+function initGamificationFeature() {
+  if (typeof StudyFlowStorage !== "undefined") {
+    const saved = StudyFlowStorage.loadGamification({
+      level: 3,
+      currentXp: 820,
+      totalXp: 2820,
+      xpPerLevel: 1000,
+      awardedTaskIds: ["task1", "task2", "task3"]
+    });
+
+    if (saved && typeof saved === "object") {
+      userLevel = Math.max(1, parseInt(saved.level, 10) || 1);
+      currentXp = Math.max(0, parseInt(saved.currentXp, 10) || 0);
+      totalXp = Math.max(0, parseInt(saved.totalXp, 10) || 0);
+      awardedTaskIds = Array.isArray(saved.awardedTaskIds) ? saved.awardedTaskIds : ["task1", "task2", "task3"];
+    }
+  }
+
+  // Synchronize pre-completed tasks so clicking them cannot award duplicate XP
+  if (tasks && Array.isArray(tasks)) {
+    tasks.forEach((t) => {
+      if (t.completed) {
+        if (!awardedTaskIds.includes(t.id)) {
+          awardedTaskIds.push(t.id);
+        }
+        t.xpAwarded = true;
+      } else if (awardedTaskIds.includes(t.id)) {
+        t.xpAwarded = true;
+      }
+    });
+  }
+
+  updateDashboardGamificationDisplay();
+}
+
+/**
+ * Award XP to the user, handle automatic level progression, play feedback, and persist
+ *
+ * @param {number} amount - Amount of XP to award
+ * @param {string} reason - Description of action (e.g. "Completed task: Lab 4")
+ */
+function awardXP(amount, reason = "Study Reward") {
+  const parsedAmount = parseInt(amount, 10);
+  if (isNaN(parsedAmount) || parsedAmount <= 0) return;
+
+  currentXp += parsedAmount;
+  totalXp += parsedAmount;
+
+  let leveledUp = false;
+  let newLevels = 0;
+
+  // Level Progression: Automatically increase level when target is reached/exceeded
+  // and reset progress toward the next level appropriately with remainder
+  while (currentXp >= XP_PER_LEVEL) {
+    currentXp -= XP_PER_LEVEL;
+    userLevel++;
+    leveledUp = true;
+    newLevels++;
+  }
+
+  // Persist updated gamification state immediately
+  if (typeof StudyFlowStorage !== "undefined") {
+    StudyFlowStorage.saveGamification({
+      level: userLevel,
+      currentXp: currentXp,
+      totalXp: totalXp,
+      xpPerLevel: XP_PER_LEVEL,
+      awardedTaskIds: awardedTaskIds
+    });
+  }
+
+  // Update dashboard card and stats
+  updateDashboardGamificationDisplay(leveledUp);
+
+  // Audio feedback
+  if (leveledUp) {
+    playLevelUpChime();
+  } else {
+    playXpChime();
+  }
+
+  // Visual floating toast
+  showXpToast(parsedAmount, reason, leveledUp, userLevel);
+}
+
+/**
+ * Update Dashboard Card 2 (cardXp) with current level, XP, progress bar, and subtext
+ *
+ * @param {boolean} animateLevelUp - If true, adds celebratory glow animation to card
+ */
+function updateDashboardGamificationDisplay(animateLevelUp = false) {
+  const levelBadge = document.getElementById("cardXpLevelBadge");
+  const currentDisplay = document.getElementById("cardXpCurrent");
+  const targetDisplay = document.getElementById("cardXpTarget");
+  const progressFill = document.getElementById("cardXpProgressFill");
+  const subtext = document.getElementById("cardXpSubtext");
+  const cardXp = document.getElementById("cardXp");
+
+  if (levelBadge) {
+    levelBadge.textContent = `⚡ LEVEL ${userLevel}`;
+  }
+
+  if (currentDisplay) {
+    currentDisplay.textContent = currentXp.toLocaleString();
+  }
+
+  if (targetDisplay) {
+    targetDisplay.textContent = `/ ${XP_PER_LEVEL.toLocaleString()} XP`;
+  }
+
+  if (progressFill) {
+    const pct = Math.min(100, Math.max(0, Math.round((currentXp / XP_PER_LEVEL) * 100)));
+    progressFill.style.width = `${pct}%`;
+  }
+
+  if (subtext) {
+    const needed = Math.max(0, XP_PER_LEVEL - currentXp);
+    subtext.textContent = `${needed.toLocaleString()} XP needed for Level ${userLevel + 1}`;
+  }
+
+  if (animateLevelUp && cardXp) {
+    cardXp.classList.remove("level-up-glow");
+    void cardXp.offsetWidth; // force reflow
+    cardXp.classList.add("level-up-glow");
+    setTimeout(() => {
+      if (cardXp) cardXp.classList.remove("level-up-glow");
+    }, 1600);
+  }
+}
+
+/**
+ * Render a floating XP toast notification in the viewport
+ */
+function showXpToast(amount, reason, isLevelUp = false, newLevel = null) {
+  const container = document.getElementById("xpToastContainer");
+  if (!container) return;
+
+  const toast = document.createElement("div");
+  toast.className = `xp-toast${isLevelUp ? " level-up" : ""}`;
+
+  if (isLevelUp) {
+    toast.innerHTML = `
+      <div class="toast-icon">👑</div>
+      <div class="toast-body">
+        <span class="toast-title">LEVEL UP! Reached Level ${newLevel}</span>
+        <span class="toast-desc">+${amount} XP • ${escapeHtml(reason)}</span>
+      </div>
+    `;
+  } else {
+    toast.innerHTML = `
+      <div class="toast-icon">⚡</div>
+      <div class="toast-body">
+        <span class="toast-title">+${amount} XP Earned!</span>
+        <span class="toast-desc">${escapeHtml(reason)}</span>
+      </div>
+    `;
+  }
+
+  container.appendChild(toast);
+
+  const duration = isLevelUp ? 4200 : 3100;
+  setTimeout(() => {
+    if (toast.parentNode) {
+      toast.parentNode.removeChild(toast);
+    }
+  }, duration);
+}
+
+/**
+ * Play a light synthesized chime when XP is awarded
+ */
+function playXpChime() {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    const ctx = new AudioContext();
+    const now = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(659.25, now);
+    osc.frequency.exponentialRampToValueAtTime(987.77, now + 0.12);
+
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.33);
+  } catch (e) {
+    // Autoplay or audio not allowed
+  }
+}
+
+/**
+ * Play a celebratory melodic fanfare when leveling up
+ */
+function playLevelUpChime() {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    const ctx = new AudioContext();
+    const now = ctx.currentTime;
+
+    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6 arpeggio
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+
+      gain.gain.setValueAtTime(0.12, now + idx * 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.4);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.1);
+      osc.stop(now + idx * 0.1 + 0.42);
+    });
+  } catch (e) {
+    // Autoplay or audio not allowed
   }
 }

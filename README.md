@@ -110,13 +110,39 @@ In this stage, the full Pomodoro Focus Timer system has been implemented:
   - Stores active timer status, remaining seconds, interval mode, cycle step, and session history in `studyflow_timer_state` and `studyflow_timer_logs`.
   - Calculates background elapsed time upon browser refresh, seamlessly resuming the active countdown or triggering completion if the timer finished while away.
 
+### Stage 8: Gamification & XP System
+In this stage, the student gamification and leveling system has been implemented:
+- **XP Rewards**:
+  - **Task Completion**: **+20 XP** awarded whenever an active coursework task is checked as done.
+  - **Focus Session Completion**: **+30 XP** awarded upon finishing a 25-minute Pomodoro study block.
+- **Level Progression Engine**:
+  - Clear level milestones (1,000 XP per level, e.g. `LEVEL 3: 820 / 1,000 XP`).
+  - **Automatic Level-Up**: When earned XP reaches or exceeds 1,000 XP, the learner's level automatically increases (e.g. to `LEVEL 4`).
+  - **Remainder Reset**: Progress toward the next level appropriately retains the overflow remainder (e.g., 1,020 XP resets cleanly to `20 / 1,000 XP`).
+- **Duplicate Prevention**:
+  - Prevents duplicate XP from repeatedly clicking, unchecking, or re-checking the same completed task.
+  - Maintains an awarded tasks registry (`awardedTaskIds`) and task-level metadata (`xpAwarded: true`).
+- **Dashboard Synchronization**:
+  - Live Dashboard Card 2 (`#cardXp`) dynamically updates:
+    - Level Badge: `⚡ LEVEL 3`
+    - Current & Target XP: `820 / 1,000 XP`
+    - Smooth animated progress fill bar (e.g. `82%`)
+    - Subtext counter: `180 XP needed for Level 4`
+- **Audio & Visual Feedback**:
+  - Non-intrusive glassmorphic floating XP toasts (`+20 XP Task Completed`, `+30 XP Focus Session`).
+  - Celebratory gold level-up toast (`👑 LEVEL UP! Reached Level 4`).
+  - Web Audio API synthesized chimes: bright ping for XP awards and a 4-note ascending chord arpeggio for level-up.
+- **Full LocalStorage Persistence**:
+  - Persists XP, level, total lifetime XP, and awarded task registry in `studyflow_gamification`.
+  - Seamlessly reloads and maintains level progress across page refreshes.
+
 ---
 
 ## 🛠️ Tech Stack
 
 - **HTML5**: Semantic document hierarchy (`<aside>`, `<main>`, `<section>`, `<article>`, `<footer>`, `<dialog>`, SVG circular dial).
-- **CSS3**: Custom design system using CSS Custom Properties (deep violet/indigo theme), CSS Grid, Flexbox, modals, custom badges, animated SVG dials, and media queries.
-- **Vanilla JavaScript**: Modular `StudyFlowStorage` utility, in-memory state synchronization, Web Audio API synthesis, date/time calculations, calendar week math, timer state recovery, CRUD handlers, and mobile drawer.
+- **CSS3**: Custom design system using CSS Custom Properties (deep violet/indigo theme), CSS Grid, Flexbox, modals, custom badges, animated SVG dials, floating toasts, and media queries.
+- **Vanilla JavaScript**: Modular `StudyFlowStorage` utility, in-memory state synchronization, Web Audio API synthesis, gamification leveling engine, calendar week math, timer state recovery, and CRUD handlers.
 
 ---
 
@@ -126,10 +152,10 @@ In this stage, the full Pomodoro Focus Timer system has been implemented:
 StudyFlow/
 ├── index.html          # Main HTML5 entry point with dashboard, subjects, tasks, planner & focus timer views
 ├── css/
-│   └── style.css       # Design system, cards, subject grid, task manager, weekly planner, focus timer & responsive styles
+│   └── style.css       # Design system, cards, subject grid, task manager, weekly planner, focus timer, XP toasts & styles
 ├── js/
 │   ├── storage.js      # LocalStorage persistence utility module (StudyFlowStorage)
-│   └── app.js          # UI interactivity, view routing, subjects, tasks, weekly planner & focus timer operations
+│   └── app.js          # UI interactivity, view routing, subjects, tasks, planner, focus timer & gamification engine
 ├── assets/
 │   └── logo.svg        # Vector logo asset
 └── README.md           # Project documentation and guide
@@ -141,9 +167,9 @@ StudyFlow/
 
 1. Open the project folder `StudyFlow`.
 2. Double-click `index.html` to view it in any modern browser (Chrome, Edge, Firefox, Safari).
-3. Switch between **Dashboard**, **Subjects**, **Tasks**, **Study Planner**, and **Focus Timer** using the sidebar navigation.
-4. Start a 25-minute focus session, choose an enrolled subject, pause/resume, or test refreshing the browser while the timer is running.
-5. Resize the window or use Developer Tools (F12) to test responsive layouts on tablet and mobile viewports.
+3. Check off tasks or run the Focus Timer to earn XP (+20 XP / +30 XP).
+4. Watch the XP progress bar advance toward the next level and celebrate automatic level-ups!
+5. Refresh the browser at any time — all tasks, planner sessions, timer stats, XP, and levels remain saved!
 
 ---
 
@@ -156,4 +182,5 @@ StudyFlow/
 - [x] **Stage 5**: Persistent LocalStorage Support (`js/storage.js`).
 - [x] **Stage 6**: Weekly Study Planner (Monday–Sunday, Sessions CRUD, Persistence).
 - [x] **Stage 7**: Interactive Pomodoro Focus Timer.
-- [ ] **Stage 8**: Gamification (XP, Badges & Streaks).
+- [x] **Stage 8**: Gamification & XP System.
+- [ ] **Stage 9**: Daily Missions & Streak Habit Tracker.
