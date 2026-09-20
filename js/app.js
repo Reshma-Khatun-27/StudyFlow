@@ -2,19 +2,19 @@
  * StudyFlow — Smart Student Dashboard
  * JavaScript File (js/app.js)
  *
- * Stage 4: Task Manager Feature & Academic Workspaces
- * - In-memory Task Manager CRUD (Add, Edit, Delete, Toggle Completion)
- * - Visual state classification: Pending, Completed, Overdue, Due Today, Upcoming
- * - Filters: Live Search, Priority Filter, Status Filter, Subject Filter
- * - Subject-to-task dynamic association
- * - View routing switcher: Dashboard <-> Subjects <-> Tasks
- * - Strict client-side form validation
- * - Dynamic date & time-based greeting
- * - Mobile navigation drawer handling
+ * Stage 5: Persistent LocalStorage Integration
+ * - Persistent Subjects and Tasks storage via StudyFlowStorage
+ * - Real-time state preservation on Add, Edit, Delete, and Completion Toggle
+ * - Safe fallback to defaults when LocalStorage is empty or corrupted
+ * - Task Manager with visual states: Pending, Completed, Overdue, Due Today, Upcoming
+ * - Multi-criteria filters: Search, Priority, Status, Subject
+ * - View routing: Dashboard <-> Subjects <-> Tasks
+ * - Strict client-side validation
+ * - Dynamic date & greeting
  */
 
 // ============================================================================
-// Helper: Relative Date Generator (for consistent in-memory date testing)
+// Helper: Relative Date Generator (for consistent seed date initialization)
 // ============================================================================
 function getRelativeDate(offsetDays = 0) {
   const d = new Date();
@@ -26,9 +26,9 @@ function getRelativeDate(offsetDays = 0) {
 }
 
 // ============================================================================
-// In-Memory Data Store: Subjects
+// Default Baseline Datasets (Used when LocalStorage is empty or unavailable)
 // ============================================================================
-let subjects = [
+const DEFAULT_SUBJECTS = [
   {
     id: "subj-1",
     name: "Computer Science",
@@ -75,10 +75,7 @@ let subjects = [
   }
 ];
 
-// ============================================================================
-// In-Memory Data Store: Tasks
-// ============================================================================
-let tasks = [
+const DEFAULT_TASKS = [
   {
     id: "task-1",
     title: "Review Linear Algebra eigenvalues & eigenvectors notes",
@@ -151,6 +148,17 @@ let tasks = [
   }
 ];
 
+// ============================================================================
+// State: Load from LocalStorage with fallback to Defaults
+// ============================================================================
+let subjects = (typeof StudyFlowStorage !== "undefined")
+  ? StudyFlowStorage.loadSubjects(DEFAULT_SUBJECTS)
+  : JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+
+let tasks = (typeof StudyFlowStorage !== "undefined")
+  ? StudyFlowStorage.loadTasks(DEFAULT_TASKS)
+  : JSON.parse(JSON.stringify(DEFAULT_TASKS));
+
 // Active tracking for deletions
 let subjectIdToDelete = null;
 let taskIdToDelete = null;
@@ -167,7 +175,7 @@ let taskFilters = {
 // Initialization on DOM Load
 // ============================================================================
 document.addEventListener("DOMContentLoaded", () => {
-  console.log("StudyFlow initialized with Task Manager feature.");
+  console.log("StudyFlow initialized with persistent LocalStorage support.");
 
   initCurrentDate();
   initTimeGreeting();
@@ -305,7 +313,7 @@ function closeMobileSidebar() {
 }
 
 // ============================================================================
-// 2. Task Manager Feature (CRUD, Filters, Classification, UI)
+// 2. Task Manager Feature (CRUD, Filters, Classification, Persistence)
 // ============================================================================
 
 /**
@@ -351,7 +359,7 @@ function getTaskDateClassification(task) {
 }
 
 /**
- * Friendly readable date formatter (e.g. "Today", "Tomorrow", "Yesterday", or "Oct 28, 2024")
+ * Readable date formatter (e.g. "Today", "Tomorrow", "Yesterday", or "Oct 28, 2024")
  */
 function formatDueDate(dueDateStr) {
   if (!dueDateStr) return "";
@@ -723,13 +731,18 @@ function renderTasks() {
 }
 
 /**
- * Toggle Task Completion State and update visual styling
+ * Toggle Task Completion State, persist to LocalStorage, and update visual styling
  */
 function handleToggleTaskComplete(taskId) {
   const task = tasks.find(t => t.id === taskId);
   if (!task) return;
 
   task.completed = !task.completed;
+
+  // Persist updated completion state immediately
+  if (typeof StudyFlowStorage !== "undefined") {
+    StudyFlowStorage.saveTasks(tasks);
+  }
 
   // Re-render tasks and update summary stats immediately
   renderTasks();
@@ -793,7 +806,7 @@ function closeTaskModal() {
 }
 
 /**
- * Handle Task Form Submission with Validation
+ * Handle Task Form Submission with Validation and LocalStorage Save
  */
 function handleSaveTask(e) {
   e.preventDefault();
@@ -878,6 +891,11 @@ function handleSaveTask(e) {
     tasks.unshift(newTask);
   }
 
+  // Persist tasks to LocalStorage
+  if (typeof StudyFlowStorage !== "undefined") {
+    StudyFlowStorage.saveTasks(tasks);
+  }
+
   closeTaskModal();
   renderTasks();
 }
@@ -915,12 +933,18 @@ function handleConfirmDeleteTask() {
   if (!taskIdToDelete) return;
 
   tasks = tasks.filter(t => t.id !== taskIdToDelete);
+
+  // Persist updated tasks list to LocalStorage
+  if (typeof StudyFlowStorage !== "undefined") {
+    StudyFlowStorage.saveTasks(tasks);
+  }
+
   closeDeleteTaskModal();
   renderTasks();
 }
 
 // ============================================================================
-// 3. Subjects Feature Management (CRUD & UI)
+// 3. Subjects Feature Management (CRUD, UI & Persistence)
 // ============================================================================
 function initSubjectsFeature() {
   renderSubjects();
@@ -1181,7 +1205,7 @@ function closeSubjectModal() {
 }
 
 /**
- * Handle Subject Form Submit with Validation
+ * Handle Subject Form Submit with Validation and LocalStorage Save
  */
 function handleSaveSubject(e) {
   e.preventDefault();
@@ -1300,6 +1324,11 @@ function handleSaveSubject(e) {
     subjects.unshift(newSubject);
   }
 
+  // Persist subjects to LocalStorage
+  if (typeof StudyFlowStorage !== "undefined") {
+    StudyFlowStorage.saveSubjects(subjects);
+  }
+
   closeSubjectModal();
   renderSubjects();
   populateSubjectFilterOptions();
@@ -1327,7 +1356,7 @@ function promptDeleteSubject(subjectId) {
 
   const confirmText = document.getElementById("deleteSubjectConfirmText");
   if (confirmText) {
-    confirmText.textContent = `Are you sure you want to delete "${subject.name} (${subject.code})"? All associated tasks, hours, and statistics will be removed from memory.`;
+    confirmText.textContent = `Are you sure you want to delete "${subject.name} (${subject.code})"? All associated tasks, hours, and statistics will be removed.`;
   }
 
   const modalBackdrop = document.getElementById("deleteConfirmModalBackdrop");
@@ -1344,6 +1373,12 @@ function handleConfirmDelete() {
   if (!subjectIdToDelete) return;
 
   subjects = subjects.filter(s => s.id !== subjectIdToDelete);
+
+  // Persist updated subjects to LocalStorage
+  if (typeof StudyFlowStorage !== "undefined") {
+    StudyFlowStorage.saveSubjects(subjects);
+  }
+
   closeDeleteModal();
   renderSubjects();
   populateSubjectFilterOptions();

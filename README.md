@@ -56,11 +56,24 @@ In this stage, the full coursework Task Manager has been implemented with in-mem
 
 ---
 
+### Stage 5: Persistent LocalStorage Support
+In this stage, a resilient browser storage layer has been introduced:
+- **Clean Storage Utility (`js/storage.js`)**: Encapsulates `StudyFlowStorage` API for all LocalStorage transactions with error safety and private-browsing fallbacks.
+- **Full State Persistence**:
+  - **Subjects**: Add, edit, and delete operations automatically persist to `studyflow_subjects`.
+  - **Tasks**: Add, edit, delete, and completion toggle states automatically persist to `studyflow_tasks`.
+- **Fault-Tolerant Loading**:
+  - Safe seeding: Automatically seeds realistic starter data when storage is empty.
+  - Corrupted data protection: Safely catches malformed JSON or non-array data without crashing the UI.
+- **Refresh Tested**: Page reloads preserve all changes, newly added entities, and completion states.
+
+---
+
 ## 🛠️ Tech Stack
 
 - **HTML5**: Semantic document hierarchy (`<aside>`, `<main>`, `<section>`, `<article>`, `<footer>`, `<dialog>`).
 - **CSS3**: Custom design system using CSS Custom Properties (deep violet/indigo theme), CSS Grid, Flexbox, modals, custom badges, and media queries.
-- **Vanilla JavaScript**: In-memory state management, date classification, CRUD handlers, form validation, dynamic search/filtering, and mobile drawer.
+- **Vanilla JavaScript**: Modular `StudyFlowStorage` utility, in-memory state synchronization, date classification, CRUD handlers, form validation, and mobile drawer.
 
 ---
 
@@ -72,6 +85,7 @@ StudyFlow/
 ├── css/
 │   └── style.css       # Design system, cards, subject grid, task manager, modals & responsive styles
 ├── js/
+│   ├── storage.js      # LocalStorage persistence utility module (StudyFlowStorage)
 │   └── app.js          # Client-side UI interactivity, view routing, subjects & tasks CRUD operations
 ├── assets/
 │   └── logo.svg        # Vector logo asset
@@ -84,9 +98,8 @@ StudyFlow/
 
 1. Open the project folder `StudyFlow`.
 2. Double-click `index.html` to view it in any modern browser (Chrome, Edge, Firefox, Safari).
-3. Click **Tasks** in the sidebar to view, add, edit, filter, or delete assignments.
-4. Click **Subjects** to manage courses, or **Dashboard** to view the daily study overview.
-5. Resize the window or use Developer Tools (F12) to test responsive layouts on tablet and mobile viewports.
+3. Add/edit subjects or tasks, check off completed items, and refresh your browser. All data will remain saved!
+4. Resize the window or use Developer Tools (F12) to test responsive layouts on tablet and mobile viewports.
 
 ---
 
@@ -94,8 +107,8 @@ StudyFlow/
 
 - [x] **Stage 1**: Initial Project Setup & Directory Scaffolding.
 - [x] **Stage 2**: Main Dashboard UI & Responsive Layout.
-- [x] **Stage 3**: Course & Subject Management (In-Memory CRUD).
-- [x] **Stage 4**: Task Management (In-Memory CRUD, Visual States, Filters & Search).
-- [ ] **Stage 5**: Interactive Pomodoro Focus Timer.
-- [ ] **Stage 6**: Gamification (XP, Badges & Streaks).
-- [ ] **Stage 7**: LocalStorage Persistence.
+- [x] **Stage 3**: Course & Subject Management.
+- [x] **Stage 4**: Task Management (Visual States, Filters & Search).
+- [x] **Stage 5**: Persistent LocalStorage Support (`js/storage.js`).
+- [ ] **Stage 6**: Interactive Pomodoro Focus Timer.
+- [ ] **Stage 7**: Gamification (XP, Badges & Streaks).
