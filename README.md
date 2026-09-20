@@ -33,11 +33,22 @@ In this stage, the full desktop and responsive mobile dashboard interface has be
 
 ---
 
+### Stage 3: Course & Subject Management
+In this stage, the full Subjects management system has been implemented with in-memory JavaScript data:
+- **View Navigation**: Seamless switching between the **Dashboard** and **Subjects** workspaces via sidebar and quick links.
+- **Subject Cards**: Course code badges, titles, descriptions, visual progress bars, study hours, completed tasks, and pending tasks.
+- **Summary Metrics**: Quick counters for Total Subjects, Average Progress, Total Study Hours, and Active Pending Tasks.
+- **Add & Edit Modal**: Dedicated form with validation for name, code, description, progress range (0-100%), hours, and task counts.
+- **Delete Confirmation Dialog**: Accessible confirmation dialog to prevent accidental subject removal.
+- **Dynamic Badge**: Live counter on the sidebar navigation reflecting total active subjects.
+
+---
+
 ## 🛠️ Tech Stack
 
-- **HTML5**: Semantic document hierarchy (`<aside>`, `<main>`, `<section>`, `<article>`, `<footer>`).
-- **CSS3**: Custom design system using CSS Custom Properties (deep violet/indigo theme), CSS Grid, Flexbox, and media queries.
-- **Vanilla JavaScript**: Lightweight client logic for dynamic date, greeting, mobile drawer toggle, and task checkbox interaction.
+- **HTML5**: Semantic document hierarchy (`<aside>`, `<main>`, `<section>`, `<article>`, `<footer>`, `<dialog>`).
+- **CSS3**: Custom design system using CSS Custom Properties (deep violet/indigo theme), CSS Grid, Flexbox, modals, and media queries.
+- **Vanilla JavaScript**: In-memory state management, CRUD handlers, form validation, dynamic date, greeting, and mobile drawer.
 
 ---
 
@@ -45,11 +56,11 @@ In this stage, the full desktop and responsive mobile dashboard interface has be
 
 ```text
 StudyFlow/
-├── index.html          # Main HTML5 entry point with dashboard layout & sidebar
+├── index.html          # Main HTML5 entry point with dashboard & subjects workspaces
 ├── css/
-│   └── style.css       # Complete design system, cards, panels & responsive styles
+│   └── style.css       # Design system, cards, subject grid, modals & responsive styles
 ├── js/
-│   └── app.js          # Client-side UI interactivity (date, greeting, drawer toggle)
+│   └── app.js          # Client-side UI interactivity, view routing & subject CRUD operations
 ├── assets/
 │   └── logo.svg        # Vector logo asset
 └── README.md           # Project documentation and guide
@@ -61,7 +72,8 @@ StudyFlow/
 
 1. Open the project folder `StudyFlow`.
 2. Double-click `index.html` to view it in any modern browser (Chrome, Edge, Firefox, Safari).
-3. Resize the window or use Developer Tools (F12) to test responsive layouts on tablet and mobile viewports.
+3. Click **Subjects** in the sidebar to view, add, edit, or delete enrolled courses.
+4. Resize the window or use Developer Tools (F12) to test responsive layouts on tablet and mobile viewports.
 
 ---
 
@@ -69,7 +81,7 @@ StudyFlow/
 
 - [x] **Stage 1**: Initial Project Setup & Directory Scaffolding.
 - [x] **Stage 2**: Main Dashboard UI & Responsive Layout.
-- [ ] **Stage 3**: Course & Subject Management.
+- [x] **Stage 3**: Course & Subject Management (In-Memory CRUD).
 - [ ] **Stage 4**: Task Management & LocalStorage Persistence.
 - [ ] **Stage 5**: Interactive Pomodoro Focus Timer.
 - [ ] **Stage 6**: Gamification (XP, Badges & Streaks).
