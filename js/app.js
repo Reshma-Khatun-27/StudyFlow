@@ -1,22 +1,28 @@
 /**
  * StudyFlow — Smart Student Dashboard
  * JavaScript File (js/app.js)
- * 
- * Clean, modular, and beginner-friendly JavaScript setup.
- * Handles initial page load, greeting logic, and date display.
+ *
+ * Stage 2: Main Dashboard UI Interactivity
+ * - Dynamic date formatting
+ * - Time-based greeting
+ * - Mobile sidebar drawer toggle
+ * - Visual checkbox toggle for sample tasks
+ * - Active navigation item switcher
  */
 
-// Wait until the DOM (Document Object Model) is fully loaded before executing scripts
 document.addEventListener("DOMContentLoaded", () => {
-  console.log("StudyFlow — Smart Student Dashboard initialized successfully.");
+  console.log("StudyFlow Dashboard UI initialized successfully.");
 
-  // Initialize basic UI dynamic elements
   initCurrentDate();
   initTimeGreeting();
+  initMobileSidebar();
+  initNavigationSwitcher();
+  initTaskCheckboxes();
 });
 
 /**
- * Formats and displays the current date in the header
+ * 1. Current Date Display
+ * Formats and displays the current date (e.g., "Thursday, Oct 24, 2024")
  */
 function initCurrentDate() {
   const dateElement = document.getElementById("currentDate");
@@ -24,32 +30,143 @@ function initCurrentDate() {
 
   const now = new Date();
   const options = {
-    weekday: "short",
-    year: "numeric",
+    weekday: "long",
     month: "short",
-    day: "numeric"
+    day: "numeric",
+    year: "numeric"
   };
 
   dateElement.textContent = now.toLocaleDateString("en-US", options);
 }
 
 /**
- * Sets a dynamic greeting message based on the user's current time of day
+ * 2. Time-Based Greeting
+ * Updates the greeting badge and welcome message based on the hour of the day
  */
 function initTimeGreeting() {
-  const greetingElement = document.getElementById("greetingTag");
-  if (!greetingElement) return;
+  const greetingTag = document.getElementById("greetingTag");
+  const studentGreeting = document.getElementById("studentGreeting");
 
   const currentHour = new Date().getHours();
-  let greeting = "Welcome";
+  let timeOfDay = "Morning";
+  let icon = "✨";
 
   if (currentHour < 12) {
-    greeting = "Good Morning";
-  } else if (currentHour < 18) {
-    greeting = "Good Afternoon";
+    timeOfDay = "Morning";
+    icon = "🌅";
+  } else if (currentHour < 17) {
+    timeOfDay = "Afternoon";
+    icon = "☀️";
   } else {
-    greeting = "Good Evening";
+    timeOfDay = "Evening";
+    icon = "🌙";
   }
 
-  greetingElement.textContent = `${greeting} • Ready to Study?`;
+  if (greetingTag) {
+    greetingTag.innerHTML = `<span aria-hidden="true">${icon}</span> Good ${timeOfDay}`;
+  }
+
+  if (studentGreeting) {
+    studentGreeting.textContent = `Welcome back, Alex! 👋`;
+  }
+}
+
+/**
+ * 3. Mobile Sidebar Drawer Toggle
+ * Controls opening and closing of the navigation drawer on smaller viewports
+ */
+function initMobileSidebar() {
+  const sidebar = document.getElementById("appSidebar");
+  const menuBtn = document.getElementById("mobileMenuBtn");
+  const closeBtn = document.getElementById("sidebarCloseBtn");
+  const backdrop = document.getElementById("sidebarBackdrop");
+
+  if (!sidebar) return;
+
+  function openSidebar() {
+    sidebar.classList.add("open");
+    if (backdrop) backdrop.classList.add("active");
+    document.body.style.overflow = "hidden"; // Prevent background scroll on mobile
+  }
+
+  function closeSidebar() {
+    sidebar.classList.remove("open");
+    if (backdrop) backdrop.classList.remove("active");
+    document.body.style.overflow = "";
+  }
+
+  if (menuBtn) {
+    menuBtn.addEventListener("click", openSidebar);
+  }
+
+  if (closeBtn) {
+    closeBtn.addEventListener("click", closeSidebar);
+  }
+
+  if (backdrop) {
+    backdrop.addEventListener("click", closeSidebar);
+  }
+
+  // Close drawer if user presses Escape key
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && sidebar.classList.contains("open")) {
+      closeSidebar();
+    }
+  });
+
+  // Automatically close mobile sidebar if window is resized above 992px
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 992 && sidebar.classList.contains("open")) {
+      closeSidebar();
+    }
+  });
+}
+
+/**
+ * 4. Active Navigation Item Switcher
+ * Allows smooth visual switching between sidebar items without hard navigation
+ */
+function initNavigationSwitcher() {
+  const navItems = document.querySelectorAll(".sidebar-nav .nav-item");
+  const sidebar = document.getElementById("appSidebar");
+
+  navItems.forEach((item) => {
+    item.addEventListener("click", (e) => {
+      // Prevent anchor jump if href is a hash
+      e.preventDefault();
+
+      // Remove active class from all items and add to clicked item
+      navItems.forEach((nav) => nav.classList.remove("active"));
+      item.classList.add("active");
+
+      // On mobile, close drawer after selection
+      if (window.innerWidth <= 992 && sidebar && sidebar.classList.contains("open")) {
+        sidebar.classList.remove("open");
+        const backdrop = document.getElementById("sidebarBackdrop");
+        if (backdrop) backdrop.classList.remove("active");
+        document.body.style.overflow = "";
+      }
+    });
+  });
+}
+
+/**
+ * 5. Interactive Visual Checkboxes for Sample Tasks
+ * Toggles line-through styling and completed state on tasks
+ */
+function initTaskCheckboxes() {
+  const checkboxes = document.querySelectorAll(".task-checkbox");
+
+  checkboxes.forEach((checkbox) => {
+    checkbox.addEventListener("change", (e) => {
+      const taskItem = e.target.closest(".task-item");
+      if (!taskItem) return;
+
+      if (e.target.checked) {
+        taskItem.classList.add("completed");
+      } else {
+        taskItem.classList.remove("completed");
+      }
+    });
+  });
 }

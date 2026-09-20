@@ -1,73 +1,75 @@
 # StudyFlow — Smart Student Dashboard
 
-**StudyFlow** is a lightweight, modern web application designed to help students organize their academic life, manage study sessions, track assignments, and maintain daily productivity.
+**StudyFlow** is a modern, student-focused productivity dashboard designed to help learners manage their academic workload, track daily study missions, monitor habit streaks, and keep ahead of assignment deadlines.
 
 ---
 
 ## 📌 Project Overview
 
-Many students juggle multiple courses, assignments, and exam deadlines across fragmented tools. **StudyFlow** brings these essentials together into a single, distraction-free dashboard.
+Many students struggle with fragmented tools for syllabi, homework checklists, timers, and schedules. **StudyFlow** centralizes student productivity into an elegant, distraction-free dashboard.
 
-At this initial stage, the project focuses on setting up a clean, scalable, and beginner-friendly foundation using standard web technologies without external framework dependencies.
+### Stage 2: Main Dashboard UI
+In this stage, the full desktop and responsive mobile dashboard interface has been built with realistic sample student content and clean visual styling:
+
+- **Left Sidebar Navigation**:
+  - Brand header with StudyFlow logo and PRO badge
+  - Navigation links: **Dashboard**, **Subjects**, **Tasks**, **Study Planner**, **Focus Timer**, **Progress**, and **Settings**
+  - Student profile widget: *Alex Morgan (Computer Science • Year 2)*
+  - Mobile collapsible drawer with backdrop overlay
+- **Main Dashboard Header**:
+  - Time-aware greeting (*Good Morning / Afternoon / Evening*)
+  - Dynamic formatted date badge
+  - Academic term indicator (*Fall Semester • Week 8*)
+- **Featured “Today's Mission” Card**:
+  - High-priority daily focus objective with progress indicator (60% Complete)
+- **Academic Metrics Grid**:
+  - 🔥 **Current Streak**: 12 Days (Top 5% consistency)
+  - ⚡ **Total Earned XP**: 2,450 XP (Level 6 Scholar)
+  - ⏱️ **Weekly Study Hours**: 18.5 / 25 hrs (with visual progress bar)
+  - 🎯 **Overall Progress**: 78% Completion (with visual progress bar)
+- **Detailed Content Panels**:
+  - **Today's Tasks**: Interactive checklist with subject badges (*MATH 215*, *CS 201*, *PSYC 101*, *PHYS 150*) and priority tags.
+  - **Upcoming Deadlines**: Chronological exam and project deadlines with date callout badges and urgency tags (*In 3 Days*, *In 5 Days*, *In 8 Days*).
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **HTML5**: Semantic document structure adhering to web accessibility and SEO standards.
-- **CSS3**: Modern, responsive styling powered by CSS Custom Properties (variables), Flexbox, and CSS Grid.
-- **Vanilla JavaScript**: Lightweight, dependency-free scripting for UI interactions and state handling.
+- **HTML5**: Semantic document hierarchy (`<aside>`, `<main>`, `<section>`, `<article>`, `<footer>`).
+- **CSS3**: Custom design system using CSS Custom Properties (deep violet/indigo theme), CSS Grid, Flexbox, and media queries.
+- **Vanilla JavaScript**: Lightweight client logic for dynamic date, greeting, mobile drawer toggle, and task checkbox interaction.
 
 ---
 
 ## 📁 Project Structure
 
 ```text
-/studyflow
-├── index.html          # Main HTML5 entry point with dashboard layout
+StudyFlow/
+├── index.html          # Main HTML5 entry point with dashboard layout & sidebar
 ├── css/
-│   └── style.css       # Core stylesheet with responsive design & theme variables
+│   └── style.css       # Complete design system, cards, panels & responsive styles
 ├── js/
-│   └── app.js          # Main JavaScript file handling initialization & UI logic
-├── assets/             # Static media assets (icons, images, illustrations)
-│   └── logo.svg        # Application vector logo
-└── README.md           # Project documentation and setup guide
+│   └── app.js          # Client-side UI interactivity (date, greeting, drawer toggle)
+├── assets/
+│   └── logo.svg        # Vector logo asset
+└── README.md           # Project documentation and guide
 ```
 
 ---
 
-## 🚀 Getting Started
+## 🚀 How to Run
 
-No build tools, package managers, or compilers are needed.
-
-### Option 1: Direct File Open
-1. Navigate to the project directory: `StudyFlow`
-2. Double-click `index.html` (or right-click and choose **Open with** your preferred web browser like Chrome, Edge, or Firefox).
-
-### Option 2: Local Static Server (Recommended for development)
-If using VS Code:
-1. Install the **Live Server** extension.
-2. Click **Go Live** at the bottom status bar, or right-click `index.html` and select **Open with Live Server**.
-
-Alternatively, run a simple Python HTTP server from the command line:
-```bash
-# Python 3
-python -m http.server 3000
-```
-Then visit `http://localhost:3000` in your browser.
+1. Open the project folder `StudyFlow`.
+2. Double-click `index.html` to view it in any modern browser (Chrome, Edge, Firefox, Safari).
+3. Resize the window or use Developer Tools (F12) to test responsive layouts on tablet and mobile viewports.
 
 ---
 
-## 🗺️ Roadmap & Upcoming Features
+## 🗺️ Roadmap & Next Stages
 
-- [ ] **Course Manager**: Add, edit, and organize subjects and class schedules.
-- [ ] **Pomodoro Study Timer**: Customizable focus intervals (e.g. 25/5 min) with audio alerts.
-- [ ] **Task & Deadline Tracker**: Interactive todo list categorized by priority and subject.
-- [ ] **Local Storage Persistence**: Save student tasks and notes locally in the browser.
-- [ ] **Productivity Analytics**: Visual charts showing study streak and completed hours.
-
----
-
-## 📄 License
-
-This project is created for educational and student productivity purposes.
+- [x] **Stage 1**: Initial Project Setup & Directory Scaffolding.
+- [x] **Stage 2**: Main Dashboard UI & Responsive Layout.
+- [ ] **Stage 3**: Course & Subject Management.
+- [ ] **Stage 4**: Task Management & LocalStorage Persistence.
+- [ ] **Stage 5**: Interactive Pomodoro Focus Timer.
+- [ ] **Stage 6**: Gamification (XP, Badges & Streaks).
