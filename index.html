@@ -833,6 +833,178 @@
         </div>
         <!-- End of View 4: Weekly Study Planner Workspace -->
 
+        <!-- ====================================================================
+             View 5: Focus Timer Workspace
+             ==================================================================== -->
+        <div id="timerView" class="app-view" aria-label="Focus Timer Workspace" hidden>
+
+          <!-- Timer Header -->
+          <div class="view-header">
+            <div class="view-header-text">
+              <div class="view-pill-wrap">
+                <span class="view-pill">
+                  <span aria-hidden="true">⏱️</span> Pomodoro Technique
+                </span>
+                <span class="view-meta-text" id="timerSessionBadge">Interval 1 of 4</span>
+              </div>
+              <h2 class="view-title">Focus Timer</h2>
+              <p class="view-subtitle">Stay immersed with timed study blocks. Balance intense academic focus with restorative breaks.</p>
+            </div>
+
+            <!-- Subject Linker Bar in Header -->
+            <div class="timer-subject-bar">
+              <label for="timerSubjectSelect" class="timer-subject-label">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-0.5-.05"/>
+                  <path d="M6 6h10"/>
+                  <path d="M6 10h10"/>
+                </svg>
+                <span>Study Focus:</span>
+              </label>
+              <select id="timerSubjectSelect" class="timer-subject-select" aria-label="Select course for focus session">
+                <option value="">General Study (No Subject)</option>
+                <!-- Populated dynamically from subjects -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Celebration / Completion Banner (shown on finish) -->
+          <div class="timer-completion-banner" id="timerCompletionBanner" style="display: none;" role="alert">
+            <div class="banner-icon-wrap">🎉</div>
+            <div class="banner-text">
+              <h4 class="banner-title" id="timerCompletionTitle">Focus Session Complete!</h4>
+              <p class="banner-desc" id="timerCompletionDesc">Great job! 25 minutes of deep focus logged. Take a 5-minute break.</p>
+            </div>
+            <button type="button" class="btn-primary banner-action-btn" id="timerBreakActionBtn">Start 5m Break</button>
+            <button type="button" class="banner-dismiss-btn" id="timerDismissBannerBtn" aria-label="Dismiss banner">✕</button>
+          </div>
+
+          <!-- Hero Timer Container -->
+          <div class="timer-hero-layout">
+
+            <!-- Main Timer Card -->
+            <div class="timer-main-card" id="timerMainCard">
+              
+              <!-- Mode Switcher Segmented Pills -->
+              <div class="timer-mode-switcher" role="tablist" aria-label="Timer Mode Switcher">
+                <button type="button" class="timer-mode-btn active" id="modeFocusBtn" data-mode="focus" role="tab" aria-selected="true">
+                  <span class="mode-icon">🧠</span>
+                  <span>Focus (25m)</span>
+                </button>
+                <button type="button" class="timer-mode-btn" id="modeBreakBtn" data-mode="break" role="tab" aria-selected="false">
+                  <span class="mode-icon">☕</span>
+                  <span>Short Break (5m)</span>
+                </button>
+                <button type="button" class="timer-mode-btn" id="modeLongBreakBtn" data-mode="long-break" role="tab" aria-selected="false">
+                  <span class="mode-icon">🌿</span>
+                  <span>Long Break (15m)</span>
+                </button>
+              </div>
+
+              <!-- Circular Dial Countdown Container -->
+              <div class="timer-dial-container">
+                <svg class="timer-dial-svg" viewBox="0 0 280 280" aria-hidden="true">
+                  <!-- Background Track Circle -->
+                  <circle class="timer-circle-track" cx="140" cy="140" r="120" />
+                  <!-- Animated Progress Circle -->
+                  <circle class="timer-circle-progress" id="timerDialProgress" cx="140" cy="140" r="120" />
+                </svg>
+
+                <!-- Centered Digital Content -->
+                <div class="timer-dial-inner">
+                  <span class="timer-mode-pill" id="timerCurrentModeLabel">FOCUS BLOCK</span>
+                  <div class="timer-digits-wrap">
+                    <span class="timer-digits" id="timerDisplay">25:00</span>
+                  </div>
+                  <span class="timer-status-hint" id="timerStatusHint">Ready to begin</span>
+                  <div class="timer-subject-indicator" id="timerSubjectIndicator">
+                    <span class="indicator-dot"></span>
+                    <span id="timerSubjectIndicatorText">General Study</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Controls Bar -->
+              <div class="timer-controls-group">
+                <button type="button" class="btn-primary timer-btn-primary" id="timerToggleBtn">
+                  <svg id="timerPlayIcon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                  </svg>
+                  <svg id="timerPauseIcon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display: none;">
+                    <rect x="6" y="4" width="4" height="16" rx="1"/>
+                    <rect x="14" y="4" width="4" height="16" rx="1"/>
+                  </svg>
+                  <span id="timerToggleText">Start Focus</span>
+                </button>
+
+                <button type="button" class="btn-secondary timer-btn-secondary" id="timerResetBtn" title="Reset current interval" aria-label="Reset Timer">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                  </svg>
+                  <span>Reset</span>
+                </button>
+
+                <button type="button" class="btn-secondary timer-btn-secondary" id="timerSkipBtn" title="Skip to next session" aria-label="Skip to Next Session">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="5 4 15 12 5 20 5 4"/>
+                    <line x1="19" y1="5" x2="19" y2="19"/>
+                  </svg>
+                  <span>Skip</span>
+                </button>
+              </div>
+
+              <!-- Cycle Progress Dots (4 intervals) -->
+              <div class="timer-cycle-wrapper">
+                <span class="cycle-label">Cycle Progress:</span>
+                <div class="timer-cycle-dots" id="timerCycleDots" aria-label="4-interval pomodoro cycle progress">
+                  <span class="cycle-dot" data-index="1" title="Interval 1"></span>
+                  <span class="cycle-dot" data-index="2" title="Interval 2"></span>
+                  <span class="cycle-dot" data-index="3" title="Interval 3"></span>
+                  <span class="cycle-dot" data-index="4" title="Interval 4 (Long break after)"></span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Focus Summary & Session History Sidebar Panel -->
+            <div class="timer-sidebar-panel">
+
+              <!-- Quick Stats Grid -->
+              <div class="timer-stats-cards">
+                <div class="timer-stat-card">
+                  <span class="stat-card-label">Focus Sessions Done</span>
+                  <span class="stat-card-value text-indigo" id="timerCompletedSessionsCount">0</span>
+                  <span class="stat-card-sub">Today's completions</span>
+                </div>
+                <div class="timer-stat-card">
+                  <span class="stat-card-label">Total Time Focused</span>
+                  <span class="stat-card-value text-emerald" id="timerTotalFocusTime">0 mins</span>
+                  <span class="stat-card-sub" id="timerTotalHoursSub">Accumulated study</span>
+                </div>
+              </div>
+
+              <!-- Completed Sessions Log List -->
+              <div class="timer-log-card">
+                <div class="log-card-header">
+                  <div class="log-header-left">
+                    <h3 class="log-card-title">Completed Sessions</h3>
+                    <span class="log-count-badge" id="timerLogCountBadge">0 logged</span>
+                  </div>
+                </div>
+
+                <div class="timer-log-list" id="timerLogList">
+                  <!-- Rendered dynamically via JS -->
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+        <!-- End of View 5: Focus Timer Workspace -->
+
       </main>
 
       <!-- App Footer -->

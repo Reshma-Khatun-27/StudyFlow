@@ -87,13 +87,36 @@ In this stage, the interactive Monday-to-Sunday Weekly Study Planner has been im
 - **Full Persistence**: Automatically saves and synchronizes study sessions with `StudyFlowStorage` (`studyflow_sessions`).
 - **Responsive Mobile Day Selector**: On mobile screens (≤768px), an adaptive horizontal day-tab bar enables seamless one-tap switching between days.
 
+### Stage 7: Focus Timer
+In this stage, the full Pomodoro Focus Timer system has been implemented:
+- **Pomodoro Time Cycles**:
+  - **Focus Mode**: Default 25-minute deep work intervals.
+  - **Short Break Mode**: 5-minute restorative intervals.
+  - **Long Break Mode**: 15-minute extended recovery intervals after 4 completed focus blocks.
+- **Controls & Interaction**:
+  - **Start / Pause / Resume**: Fluid playback controls with immediate SVG dial and digit feedback.
+  - **Reset**: Resets current interval to default duration.
+  - **Skip**: Seamless transition between focus and break sessions.
+  - **Browser Tab Sync**: Real-time timer countdown reflected in window tab title (e.g. `(24:15) Focus • StudyFlow`).
+- **Subject Course Linking**:
+  - Select active course from enrolled subjects dropdown or keep as General Study.
+  - Shows dynamic subject color indicator dot directly inside the dial.
+- **Completion Handling**:
+  - Synthesized Web Audio API completion chime (two-tone chime with zero asset file dependencies).
+  - Automatically records completed study session with duration, subject, and completion timestamp.
+  - Increments **Total Study Hours** (+0.4 hrs / 25 mins) and synchronizes both `#cardStudyHours` and the selected subject's accumulated study hours.
+  - Displays celebratory completion banner with quick 1-click action to begin break.
+- **Full State Persistence & Refresh Recovery**:
+  - Stores active timer status, remaining seconds, interval mode, cycle step, and session history in `studyflow_timer_state` and `studyflow_timer_logs`.
+  - Calculates background elapsed time upon browser refresh, seamlessly resuming the active countdown or triggering completion if the timer finished while away.
+
 ---
 
 ## 🛠️ Tech Stack
 
-- **HTML5**: Semantic document hierarchy (`<aside>`, `<main>`, `<section>`, `<article>`, `<footer>`, `<dialog>`).
-- **CSS3**: Custom design system using CSS Custom Properties (deep violet/indigo theme), CSS Grid, Flexbox, modals, custom badges, and media queries.
-- **Vanilla JavaScript**: Modular `StudyFlowStorage` utility, in-memory state synchronization, date/time calculations, calendar week math, CRUD handlers, form validation, and mobile drawer.
+- **HTML5**: Semantic document hierarchy (`<aside>`, `<main>`, `<section>`, `<article>`, `<footer>`, `<dialog>`, SVG circular dial).
+- **CSS3**: Custom design system using CSS Custom Properties (deep violet/indigo theme), CSS Grid, Flexbox, modals, custom badges, animated SVG dials, and media queries.
+- **Vanilla JavaScript**: Modular `StudyFlowStorage` utility, in-memory state synchronization, Web Audio API synthesis, date/time calculations, calendar week math, timer state recovery, CRUD handlers, and mobile drawer.
 
 ---
 
@@ -101,12 +124,12 @@ In this stage, the interactive Monday-to-Sunday Weekly Study Planner has been im
 
 ```text
 StudyFlow/
-├── index.html          # Main HTML5 entry point with dashboard, subjects, tasks & planner workspaces
+├── index.html          # Main HTML5 entry point with dashboard, subjects, tasks, planner & focus timer views
 ├── css/
-│   └── style.css       # Design system, cards, subject grid, task manager, weekly planner & responsive styles
+│   └── style.css       # Design system, cards, subject grid, task manager, weekly planner, focus timer & responsive styles
 ├── js/
 │   ├── storage.js      # LocalStorage persistence utility module (StudyFlowStorage)
-│   └── app.js          # UI interactivity, view routing, subjects, tasks, and weekly planner CRUD operations
+│   └── app.js          # UI interactivity, view routing, subjects, tasks, weekly planner & focus timer operations
 ├── assets/
 │   └── logo.svg        # Vector logo asset
 └── README.md           # Project documentation and guide
@@ -118,8 +141,8 @@ StudyFlow/
 
 1. Open the project folder `StudyFlow`.
 2. Double-click `index.html` to view it in any modern browser (Chrome, Edge, Firefox, Safari).
-3. Switch between **Dashboard**, **Subjects**, **Tasks**, and **Study Planner** using the sidebar navigation.
-4. Add, edit, or delete study sessions in the planner, and refresh your browser. All data remains saved!
+3. Switch between **Dashboard**, **Subjects**, **Tasks**, **Study Planner**, and **Focus Timer** using the sidebar navigation.
+4. Start a 25-minute focus session, choose an enrolled subject, pause/resume, or test refreshing the browser while the timer is running.
 5. Resize the window or use Developer Tools (F12) to test responsive layouts on tablet and mobile viewports.
 
 ---
@@ -132,6 +155,5 @@ StudyFlow/
 - [x] **Stage 4**: Task Management (Visual States, Filters & Search).
 - [x] **Stage 5**: Persistent LocalStorage Support (`js/storage.js`).
 - [x] **Stage 6**: Weekly Study Planner (Monday–Sunday, Sessions CRUD, Persistence).
-- [ ] **Stage 7**: Interactive Pomodoro Focus Timer.
+- [x] **Stage 7**: Interactive Pomodoro Focus Timer.
 - [ ] **Stage 8**: Gamification (XP, Badges & Streaks).
-

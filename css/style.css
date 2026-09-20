@@ -2797,3 +2797,600 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+/* --------------------------------------------------------------------------
+   27. Focus Timer (Pomodoro Workspace)
+   -------------------------------------------------------------------------- */
+
+/* Header Subject Bar */
+.timer-subject-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background-color: var(--bg-card);
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+
+.timer-subject-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.timer-subject-label svg {
+  color: var(--primary-500);
+}
+
+.timer-subject-select {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-main);
+  outline: none;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  max-width: 220px;
+}
+
+.timer-subject-select:focus {
+  outline: none;
+  border-bottom: 2px solid var(--primary-500);
+}
+
+/* Celebration / Completion Banner */
+.timer-completion-banner {
+  background: linear-gradient(135deg, rgba(238, 242, 255, 0.95) 0%, rgba(236, 253, 245, 0.95) 100%);
+  border: 1.5px solid var(--primary-300);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.5rem;
+  margin-bottom: 1.75rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  animation: slideDown 0.35s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.banner-icon-wrap {
+  font-size: 2rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.banner-text {
+  flex: 1;
+}
+
+.banner-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--primary-900);
+  margin-bottom: 0.2rem;
+}
+
+.banner-desc {
+  font-size: 0.875rem;
+  color: var(--text-body);
+  line-height: 1.4;
+}
+
+.banner-action-btn {
+  padding: 0.55rem 1.15rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.banner-dismiss-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0.35rem;
+  border-radius: 4px;
+  line-height: 1;
+  transition: all var(--transition-fast);
+}
+
+.banner-dismiss-btn:hover {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: var(--text-main);
+}
+
+/* Hero Layout */
+.timer-hero-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+/* Main Timer Card */
+.timer-main-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 2.25rem 2rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  transition: border-color var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.timer-main-card.is-running {
+  box-shadow: 0 10px 30px -5px rgba(79, 70, 229, 0.15), var(--shadow-card);
+  border-color: var(--primary-300);
+}
+
+.timer-main-card.mode-break.is-running {
+  box-shadow: 0 10px 30px -5px rgba(16, 185, 129, 0.18), var(--shadow-card);
+  border-color: var(--emerald-500);
+}
+
+/* Mode Switcher Segmented Buttons */
+.timer-mode-switcher {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--bg-subtle);
+  padding: 0.35rem;
+  border-radius: 9999px;
+  gap: 0.25rem;
+  margin-bottom: 2rem;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.timer-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.15rem;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.timer-mode-btn:hover {
+  color: var(--text-main);
+}
+
+.timer-mode-btn.active {
+  background-color: #ffffff;
+  color: var(--primary-700);
+  box-shadow: var(--shadow-sm);
+}
+
+.timer-main-card.mode-break .timer-mode-btn.active {
+  color: var(--emerald-700);
+}
+
+.timer-main-card.mode-long-break .timer-mode-btn.active {
+  color: var(--sky-700);
+}
+
+/* Circular SVG Dial */
+.timer-dial-container {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+
+.timer-dial-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.timer-circle-track {
+  fill: none;
+  stroke: var(--bg-subtle);
+  stroke-width: 12px;
+}
+
+.timer-circle-progress {
+  fill: none;
+  stroke: var(--primary-600);
+  stroke-width: 12px;
+  stroke-linecap: round;
+  stroke-dasharray: 753.98; /* 2 * PI * 120 */
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.85s linear, stroke 0.3s ease;
+}
+
+.timer-main-card.mode-break .timer-circle-progress {
+  stroke: var(--emerald-500);
+}
+
+.timer-main-card.mode-long-break .timer-circle-progress {
+  stroke: var(--sky-500);
+}
+
+/* Dial Inner Content */
+.timer-dial-inner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.timer-mode-pill {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  background-color: var(--primary-50);
+  color: var(--primary-700);
+  margin-bottom: 0.5rem;
+}
+
+.timer-main-card.mode-break .timer-mode-pill {
+  background-color: var(--emerald-50);
+  color: var(--emerald-700);
+}
+
+.timer-main-card.mode-long-break .timer-mode-pill {
+  background-color: var(--sky-50);
+  color: var(--sky-700);
+}
+
+.timer-digits-wrap {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+}
+
+.timer-digits {
+  font-size: 3.6rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  font-family: inherit;
+}
+
+.timer-status-hint {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 0.4rem;
+}
+
+.timer-subject-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-body);
+  margin-top: 0.5rem;
+  padding: 0.15rem 0.55rem;
+  background-color: var(--bg-subtle);
+  border-radius: 9999px;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timer-subject-indicator .indicator-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--primary-500);
+  flex-shrink: 0;
+}
+
+/* Controls Group */
+.timer-controls-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  width: 100%;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.timer-btn-primary {
+  padding: 0.85rem 2.2rem;
+  font-size: 1rem;
+  font-weight: 700;
+  min-width: 170px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+}
+
+.timer-main-card.mode-break .timer-btn-primary {
+  background-color: var(--emerald-500);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+}
+
+.timer-main-card.mode-break .timer-btn-primary:hover {
+  background-color: var(--emerald-700);
+}
+
+.timer-btn-secondary {
+  padding: 0.8rem 1.25rem;
+  font-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Cycle Progress Dots */
+.timer-cycle-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1.25rem;
+  background-color: var(--bg-page);
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle);
+}
+
+.cycle-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.timer-cycle-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cycle-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background-color: var(--border-subtle);
+  transition: all var(--transition-fast);
+}
+
+.cycle-dot.completed {
+  background-color: var(--primary-600);
+  box-shadow: 0 0 6px rgba(79, 70, 229, 0.4);
+}
+
+.cycle-dot.active {
+  background-color: var(--primary-300);
+  transform: scale(1.2);
+}
+
+/* Sidebar Panel */
+.timer-sidebar-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.timer-stats-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.timer-stat-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-card-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-card-value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin: 0.2rem 0;
+}
+
+.stat-card-sub {
+  font-size: 0.75rem;
+  color: var(--text-subtle);
+}
+
+/* Completed Sessions Log Card */
+.timer-log-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+}
+
+.log-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.log-card-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.log-count-badge {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  background-color: var(--bg-subtle);
+  color: var(--text-muted);
+  border-radius: 9999px;
+  margin-left: 0.4rem;
+}
+
+.timer-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: 320px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.timer-log-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.75rem;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+
+.timer-log-item:hover {
+  background-color: #ffffff;
+  border-color: var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+}
+
+.log-item-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.log-item-subject {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.log-item-time {
+  font-size: 0.71875rem;
+  color: var(--text-muted);
+}
+
+.log-item-right {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.log-item-duration {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--primary-700);
+  background-color: var(--primary-50);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+}
+
+.timer-log-empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--text-subtle);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+/* --------------------------------------------------------------------------
+   28. Responsive Queries for Focus Timer
+   -------------------------------------------------------------------------- */
+@media (max-width: 992px) {
+  .timer-hero-layout {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .timer-main-card {
+    padding: 1.75rem 1.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .timer-dial-container {
+    width: 240px;
+    height: 240px;
+  }
+
+  .timer-digits {
+    font-size: 3rem;
+  }
+
+  .timer-mode-switcher {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .timer-mode-btn {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .timer-controls-group {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .timer-btn-primary,
+  .timer-btn-secondary {
+    width: 100%;
+  }
+
+  .timer-stats-cards {
+    grid-template-columns: 1fr;
+  }
+}
+

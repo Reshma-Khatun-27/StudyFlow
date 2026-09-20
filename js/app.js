@@ -345,6 +345,30 @@ let sessions = (typeof StudyFlowStorage !== "undefined")
   ? StudyFlowStorage.loadSessions(getDefaultSessions())
   : getDefaultSessions();
 
+// Active tracking for Focus Timer
+const TIMER_DURATIONS = {
+  focus: 25 * 60,
+  break: 5 * 60,
+  "long-break": 15 * 60
+};
+
+let timerMode = "focus";
+let timerDuration = TIMER_DURATIONS.focus;
+let timerRemaining = TIMER_DURATIONS.focus;
+let timerIsRunning = false;
+let timerInterval = null;
+let timerSessionCount = 0;
+let timerCycleStep = 1;
+let timerSelectedSubjectId = "";
+
+let totalStudyHours = (typeof StudyFlowStorage !== "undefined")
+  ? StudyFlowStorage.loadTotalStudyHours(18.5)
+  : 18.5;
+
+let timerLogs = (typeof StudyFlowStorage !== "undefined")
+  ? StudyFlowStorage.loadTimerLogs([])
+  : [];
+
 // Active filters for Task Manager
 let taskFilters = {
   search: "",
@@ -367,6 +391,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initSubjectsFeature();
   initTasksFeature();
   initWeeklyPlannerFeature();
+  initTimerFeature();
 });
 
 // ============================================================================
@@ -377,11 +402,13 @@ function switchView(viewName) {
   const subjectsView = document.getElementById("subjectsView");
   const tasksView = document.getElementById("tasksView");
   const plannerView = document.getElementById("plannerView");
+  const timerView = document.getElementById("timerView");
 
   const navDashboard = document.getElementById("navDashboard");
   const navSubjects = document.getElementById("navSubjects");
   const navTasks = document.getElementById("navTasks");
   const navPlanner = document.getElementById("navPlanner");
+  const navTimer = document.getElementById("navTimer");
 
   if (!dashboardView || !subjectsView || !tasksView) return;
 
@@ -396,12 +423,17 @@ function switchView(viewName) {
     plannerView.hidden = true;
     plannerView.classList.remove("active");
   }
+  if (timerView) {
+    timerView.hidden = true;
+    timerView.classList.remove("active");
+  }
 
   // Deactivate all sidebar items
   if (navDashboard) navDashboard.classList.remove("active");
   if (navSubjects) navSubjects.classList.remove("active");
   if (navTasks) navTasks.classList.remove("active");
   if (navPlanner) navPlanner.classList.remove("active");
+  if (navTimer) navTimer.classList.remove("active");
 
   if (viewName === "subjects") {
     subjectsView.hidden = false;
@@ -424,6 +456,16 @@ function switchView(viewName) {
     if (navPlanner) navPlanner.classList.add("active");
     renderWeeklyPlanner();
     window.scrollTo({ top: 0, behavior: "smooth" });
+  } else if (viewName === "timer") {
+    if (timerView) {
+      timerView.hidden = false;
+      timerView.classList.add("active");
+    }
+    if (navTimer) navTimer.classList.add("active");
+    populateTimerSubjectSelect();
+    renderTimerLogs();
+    updateTimerDisplay();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   } else {
     // Default to Dashboard
     dashboardView.hidden = false;
@@ -438,6 +480,7 @@ function initNavigationSwitcher() {
   const navSubjects = document.getElementById("navSubjects");
   const navTasks = document.getElementById("navTasks");
   const navPlanner = document.getElementById("navPlanner");
+  const navTimer = document.getElementById("navTimer");
 
   if (navDashboard) {
     navDashboard.addEventListener("click", (e) => {
@@ -471,9 +514,17 @@ function initNavigationSwitcher() {
     });
   }
 
+  if (navTimer) {
+    navTimer.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchView("timer");
+      closeMobileSidebar();
+    });
+  }
+
   // Other inactive sidebar items
   const otherNavItems = document.querySelectorAll(
-    ".sidebar-nav .nav-item:not(#navDashboard):not(#navSubjects):not(#navTasks):not(#navPlanner)"
+    ".sidebar-nav .nav-item:not(#navDashboard):not(#navSubjects):not(#navTasks):not(#navPlanner):not(#navTimer)"
   );
   otherNavItems.forEach((item) => {
     item.addEventListener("click", (e) => {
@@ -516,7 +567,16 @@ function initNavigationSwitcher() {
       closeMobileSidebar();
     });
   });
+
+  document.querySelectorAll('a[href="#timer"]').forEach(link => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchView("timer");
+      closeMobileSidebar();
+    });
+  });
 }
+
 
 function closeMobileSidebar() {
   const sidebar = document.getElementById("appSidebar");
@@ -1556,6 +1616,9 @@ function handleSaveSubject(e) {
   closeSubjectModal();
   renderSubjects();
   populateSubjectFilterOptions();
+  if (typeof populateTimerSubjectSelect === "function") {
+    populateTimerSubjectSelect();
+  }
 }
 
 function setFieldError(errorElementId, inputElement, message) {
@@ -1608,6 +1671,9 @@ function handleConfirmDelete() {
   populateSubjectFilterOptions();
   if (typeof renderWeeklyPlanner === "function") {
     renderWeeklyPlanner();
+  }
+  if (typeof populateTimerSubjectSelect === "function") {
+    populateTimerSubjectSelect();
   }
 }
 
@@ -2365,4 +2431,632 @@ function handleConfirmDeleteSession() {
 
   closeDeleteSessionModal();
   renderWeeklyPlanner();
+}
+
+// ============================================================================
+// 9. Focus Timer Feature (Pomodoro System, Audio Chime, LocalStorage)
+// ============================================================================
+
+/**
+ * Format total seconds to MM:SS string
+ */
+function formatTimerDisplay(seconds) {
+  const s = Math.max(0, parseInt(seconds, 10) || 0);
+  const mins = Math.floor(s / 60);
+  const secs = s % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+/**
+ * Synthesizes a melodic chime using the Web Audio API (zero external audio file dependencies)
+ */
+function playTimerChime() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    const ctx = new AudioContextClass();
+
+    const now = ctx.currentTime;
+    // Tone 1: D5 (587.33 Hz)
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(587.33, now);
+    gain1.gain.setValueAtTime(0.18, now);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.6);
+
+    // Tone 2: A5 (880 Hz)
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(880, now + 0.22);
+    gain2.gain.setValueAtTime(0.22, now + 0.22);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+    osc2.start(now + 0.22);
+    osc2.stop(now + 0.95);
+  } catch (e) {
+    console.warn("Audio chime disabled or blocked by autoplay policy.", e);
+  }
+}
+
+/**
+ * Initialize all event listeners, controls, and persisted state for the Focus Timer
+ */
+function initTimerFeature() {
+  const toggleBtn = document.getElementById("timerToggleBtn");
+  const resetBtn = document.getElementById("timerResetBtn");
+  const skipBtn = document.getElementById("timerSkipBtn");
+  const subjectSelect = document.getElementById("timerSubjectSelect");
+  const modeFocusBtn = document.getElementById("modeFocusBtn");
+  const modeBreakBtn = document.getElementById("modeBreakBtn");
+  const modeLongBreakBtn = document.getElementById("modeLongBreakBtn");
+  const dismissBannerBtn = document.getElementById("timerDismissBannerBtn");
+  const breakActionBtn = document.getElementById("timerBreakActionBtn");
+
+  // Restore persisted timer state if available
+  if (typeof StudyFlowStorage !== "undefined") {
+    const savedState = StudyFlowStorage.loadTimerState(null);
+    if (savedState && typeof savedState === "object") {
+      timerMode = savedState.mode || "focus";
+      timerDuration = TIMER_DURATIONS[timerMode] || TIMER_DURATIONS.focus;
+      timerSessionCount = parseInt(savedState.sessionCount, 10) || 0;
+      timerCycleStep = parseInt(savedState.cycleStep, 10) || 1;
+      timerSelectedSubjectId = savedState.selectedSubjectId || "";
+
+      if (savedState.isRunning && savedState.lastTimestamp) {
+        // Calculate elapsed seconds while page was backgrounded/reloading
+        const elapsed = Math.floor((Date.now() - savedState.lastTimestamp) / 1000);
+        if (elapsed >= (savedState.remaining || timerDuration)) {
+          // Timer finished while user was away
+          timerRemaining = 0;
+          setTimeout(() => handleTimerCompletion(false), 200);
+        } else {
+          timerRemaining = (savedState.remaining || timerDuration) - elapsed;
+          startTimer();
+        }
+      } else {
+        timerRemaining = (typeof savedState.remaining === "number") ? savedState.remaining : timerDuration;
+      }
+    }
+  }
+
+  // Populate subject select
+  populateTimerSubjectSelect();
+
+  if (subjectSelect) {
+    subjectSelect.value = timerSelectedSubjectId;
+    subjectSelect.addEventListener("change", (e) => {
+      timerSelectedSubjectId = e.target.value;
+      updateTimerSubjectIndicator();
+      saveCurrentTimerState();
+    });
+  }
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      if (timerIsRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    });
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", resetTimer);
+  }
+
+  if (skipBtn) {
+    skipBtn.addEventListener("click", skipTimer);
+  }
+
+  if (modeFocusBtn) {
+    modeFocusBtn.addEventListener("click", () => switchTimerMode("focus"));
+  }
+
+  if (modeBreakBtn) {
+    modeBreakBtn.addEventListener("click", () => switchTimerMode("break"));
+  }
+
+  if (modeLongBreakBtn) {
+    modeLongBreakBtn.addEventListener("click", () => switchTimerMode("long-break"));
+  }
+
+  if (dismissBannerBtn) {
+    dismissBannerBtn.addEventListener("click", () => {
+      const banner = document.getElementById("timerCompletionBanner");
+      if (banner) banner.style.display = "none";
+    });
+  }
+
+  if (breakActionBtn) {
+    breakActionBtn.addEventListener("click", () => {
+      const banner = document.getElementById("timerCompletionBanner");
+      if (banner) banner.style.display = "none";
+      if (timerMode === "break") {
+        startTimer();
+      } else {
+        switchTimerMode("break");
+        startTimer();
+      }
+    });
+  }
+
+  // Synchronize initial dashboard study hours display
+  updateDashboardStudyHoursDisplay();
+  updateTimerDisplay();
+  renderTimerLogs();
+}
+
+/**
+ * Save active timer state to LocalStorage for seamless recovery across reloads
+ */
+function saveCurrentTimerState() {
+  if (typeof StudyFlowStorage === "undefined") return;
+
+  const state = {
+    mode: timerMode,
+    remaining: timerRemaining,
+    duration: timerDuration,
+    isRunning: timerIsRunning,
+    sessionCount: timerSessionCount,
+    cycleStep: timerCycleStep,
+    selectedSubjectId: timerSelectedSubjectId,
+    lastTimestamp: Date.now()
+  };
+
+  StudyFlowStorage.saveTimerState(state);
+}
+
+/**
+ * Start or resume countdown
+ */
+function startTimer() {
+  if (timerIsRunning) return;
+
+  timerIsRunning = true;
+
+  // UI state
+  const mainCard = document.getElementById("timerMainCard");
+  const playIcon = document.getElementById("timerPlayIcon");
+  const pauseIcon = document.getElementById("timerPauseIcon");
+  const toggleText = document.getElementById("timerToggleText");
+  const statusHint = document.getElementById("timerStatusHint");
+
+  if (mainCard) mainCard.classList.add("is-running");
+  if (playIcon) playIcon.style.display = "none";
+  if (pauseIcon) pauseIcon.style.display = "block";
+  if (toggleText) toggleText.textContent = "Pause";
+
+  if (statusHint) {
+    statusHint.textContent = (timerMode === "focus") ? "Stay focused & immersed..." : "Rest and recharge...";
+  }
+
+  saveCurrentTimerState();
+
+  clearInterval(timerInterval);
+  timerInterval = setInterval(tickTimer, 1000);
+}
+
+/**
+ * Pause active countdown
+ */
+function pauseTimer() {
+  if (!timerIsRunning) return;
+
+  timerIsRunning = false;
+  clearInterval(timerInterval);
+
+  const mainCard = document.getElementById("timerMainCard");
+  const playIcon = document.getElementById("timerPlayIcon");
+  const pauseIcon = document.getElementById("timerPauseIcon");
+  const toggleText = document.getElementById("timerToggleText");
+  const statusHint = document.getElementById("timerStatusHint");
+
+  if (mainCard) mainCard.classList.remove("is-running");
+  if (playIcon) playIcon.style.display = "block";
+  if (pauseIcon) pauseIcon.style.display = "none";
+  if (toggleText) toggleText.textContent = "Resume";
+  if (statusHint) statusHint.textContent = "Timer paused";
+
+  document.title = `Paused (${formatTimerDisplay(timerRemaining)}) • StudyFlow`;
+
+  saveCurrentTimerState();
+}
+
+/**
+ * Reset timer to the full duration for the current mode
+ */
+function resetTimer() {
+  pauseTimer();
+  timerRemaining = timerDuration;
+
+  const toggleText = document.getElementById("timerToggleText");
+  const statusHint = document.getElementById("timerStatusHint");
+  if (toggleText) toggleText.textContent = (timerMode === "focus") ? "Start Focus" : "Start Break";
+  if (statusHint) statusHint.textContent = "Ready to begin";
+
+  document.title = "StudyFlow — Smart Student Dashboard";
+
+  updateTimerDisplay();
+  saveCurrentTimerState();
+}
+
+/**
+ * Skip current session and toggle between focus and break
+ */
+function skipTimer() {
+  if (timerMode === "focus") {
+    switchTimerMode("break");
+  } else {
+    switchTimerMode("focus");
+  }
+}
+
+/**
+ * Switch timer mode (Focus, Short Break, Long Break)
+ */
+function switchTimerMode(newMode) {
+  if (!TIMER_DURATIONS[newMode]) return;
+
+  pauseTimer();
+
+  timerMode = newMode;
+  timerDuration = TIMER_DURATIONS[newMode];
+  timerRemaining = timerDuration;
+
+  // Update tabs active state
+  const modeButtons = {
+    focus: document.getElementById("modeFocusBtn"),
+    break: document.getElementById("modeBreakBtn"),
+    "long-break": document.getElementById("modeLongBreakBtn")
+  };
+
+  Object.entries(modeButtons).forEach(([m, btn]) => {
+    if (!btn) return;
+    if (m === newMode) {
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+    } else {
+      btn.classList.remove("active");
+      btn.setAttribute("aria-selected", "false");
+    }
+  });
+
+  // Card classes
+  const mainCard = document.getElementById("timerMainCard");
+  if (mainCard) {
+    mainCard.classList.remove("mode-break", "mode-long-break");
+    if (newMode === "break") mainCard.classList.add("mode-break");
+    if (newMode === "long-break") mainCard.classList.add("mode-long-break");
+  }
+
+  // Labels
+  const modeLabel = document.getElementById("timerCurrentModeLabel");
+  const toggleText = document.getElementById("timerToggleText");
+  const statusHint = document.getElementById("timerStatusHint");
+
+  if (modeLabel) {
+    if (newMode === "focus") modeLabel.textContent = "FOCUS BLOCK";
+    else if (newMode === "break") modeLabel.textContent = "SHORT BREAK";
+    else modeLabel.textContent = "LONG BREAK";
+  }
+
+  if (toggleText) {
+    toggleText.textContent = (newMode === "focus") ? "Start Focus" : "Start Break";
+  }
+
+  if (statusHint) {
+    statusHint.textContent = "Ready to begin";
+  }
+
+  updateTimerDisplay();
+  saveCurrentTimerState();
+}
+
+/**
+ * 1-second tick loop
+ */
+function tickTimer() {
+  if (timerRemaining > 0) {
+    timerRemaining--;
+    updateTimerDisplay();
+    saveCurrentTimerState();
+
+    if (timerRemaining === 0) {
+      handleTimerCompletion(true);
+    }
+  }
+}
+
+/**
+ * Handle session completion: chimes, records log, updates total hours, switches mode
+ */
+function handleTimerCompletion(shouldChime = true) {
+  clearInterval(timerInterval);
+  timerIsRunning = false;
+
+  if (shouldChime) {
+    playTimerChime();
+  }
+
+  const mainCard = document.getElementById("timerMainCard");
+  const playIcon = document.getElementById("timerPlayIcon");
+  const pauseIcon = document.getElementById("timerPauseIcon");
+  const toggleText = document.getElementById("timerToggleText");
+  const statusHint = document.getElementById("timerStatusHint");
+  const banner = document.getElementById("timerCompletionBanner");
+  const bannerTitle = document.getElementById("timerCompletionTitle");
+  const bannerDesc = document.getElementById("timerCompletionDesc");
+  const breakActionBtn = document.getElementById("timerBreakActionBtn");
+
+  if (mainCard) mainCard.classList.remove("is-running");
+  if (playIcon) playIcon.style.display = "block";
+  if (pauseIcon) pauseIcon.style.display = "none";
+  if (toggleText) toggleText.textContent = "Start";
+  if (statusHint) statusHint.textContent = "Interval finished!";
+
+  if (timerMode === "focus") {
+    // Completed a 25m Focus Block
+    timerSessionCount++;
+    timerCycleStep = (timerCycleStep % 4) + 1;
+
+    // 1. Record completed focus session in LocalStorage
+    const completedLog = {
+      id: "focus-" + Date.now(),
+      subjectId: timerSelectedSubjectId || null,
+      durationMinutes: 25,
+      timestamp: new Date().toISOString()
+    };
+    timerLogs.unshift(completedLog);
+    if (typeof StudyFlowStorage !== "undefined") {
+      StudyFlowStorage.saveTimerLogs(timerLogs);
+    }
+
+    // 2. Update total study time (+0.4 hrs / 25 mins)
+    totalStudyHours = Math.round((totalStudyHours + 0.4) * 10) / 10;
+    if (typeof StudyFlowStorage !== "undefined") {
+      StudyFlowStorage.saveTotalStudyHours(totalStudyHours);
+    }
+    updateDashboardStudyHoursDisplay();
+
+    // 3. Update selected subject's study hours if assigned
+    if (timerSelectedSubjectId && subjects && subjects.length > 0) {
+      const subject = subjects.find(s => s.id === timerSelectedSubjectId);
+      if (subject) {
+        subject.studyHours = Math.round(((parseFloat(subject.studyHours) || 0) + 0.4) * 10) / 10;
+        if (typeof StudyFlowStorage !== "undefined") {
+          StudyFlowStorage.saveSubjects(subjects);
+        }
+        if (typeof renderSubjects === "function") {
+          renderSubjects();
+        }
+      }
+    }
+
+    // 4. Update banner
+    const subjObj = subjects.find(s => s.id === timerSelectedSubjectId);
+    const subjName = subjObj ? (subjObj.code || subjObj.name) : "General Study";
+
+    if (banner) {
+      banner.style.display = "flex";
+      if (bannerTitle) bannerTitle.textContent = "Focus Session Complete!";
+      if (bannerDesc) bannerDesc.textContent = `Excellent focus! 25 minutes logged to ${subjName}. Take a 5-minute break.`;
+      if (breakActionBtn) breakActionBtn.textContent = "Start 5m Break";
+    }
+
+    // 5. Switch to Break Mode
+    switchTimerMode(timerCycleStep === 1 ? "long-break" : "break");
+
+  } else {
+    // Completed a Break
+    if (banner) {
+      banner.style.display = "flex";
+      if (bannerTitle) bannerTitle.textContent = "Break Time Concluded!";
+      if (bannerDesc) bannerDesc.textContent = "Hope you're recharged! Ready to dive into your next focus block?";
+      if (breakActionBtn) breakActionBtn.textContent = "Start 25m Focus";
+    }
+
+    switchTimerMode("focus");
+  }
+
+  updateTimerDisplay();
+  renderTimerLogs();
+  saveCurrentTimerState();
+}
+
+/**
+ * Update the SVG circle progress stroke and digital digits display
+ */
+function updateTimerDisplay() {
+  const display = document.getElementById("timerDisplay");
+  const progressCircle = document.getElementById("timerDialProgress");
+  const sessionBadge = document.getElementById("timerSessionBadge");
+  const cycleDots = document.getElementById("timerCycleDots");
+  const completedCount = document.getElementById("timerCompletedSessionsCount");
+  const totalFocusTime = document.getElementById("timerTotalFocusTime");
+
+  const formattedTime = formatTimerDisplay(timerRemaining);
+
+  // Digital digits
+  if (display) {
+    display.textContent = formattedTime;
+  }
+
+  // Update SVG progress ring: 2 * PI * 120 = 753.98
+  if (progressCircle) {
+    const circumference = 753.98;
+    const progress = (timerDuration > 0) ? (timerRemaining / timerDuration) : 0;
+    const offset = circumference * (1 - progress);
+    progressCircle.style.strokeDashoffset = String(offset);
+  }
+
+  // Browser window tab title
+  if (timerIsRunning) {
+    const modeName = (timerMode === "focus") ? "Focus" : "Break";
+    document.title = `(${formattedTime}) ${modeName} • StudyFlow`;
+  } else {
+    document.title = "StudyFlow — Smart Student Dashboard";
+  }
+
+  // Interval badge
+  if (sessionBadge) {
+    sessionBadge.textContent = `Interval ${timerCycleStep} of 4`;
+  }
+
+  // Cycle dots
+  if (cycleDots) {
+    const dots = cycleDots.querySelectorAll(".cycle-dot");
+    dots.forEach((dot, idx) => {
+      const dotIndex = idx + 1;
+      dot.classList.remove("completed", "active");
+      if (dotIndex < timerCycleStep) {
+        dot.classList.add("completed");
+      } else if (dotIndex === timerCycleStep) {
+        dot.classList.add("active");
+      }
+    });
+  }
+
+  // Completed sessions count
+  if (completedCount) {
+    completedCount.textContent = timerSessionCount;
+  }
+
+  // Total focus time
+  if (totalFocusTime) {
+    const totalMinutes = timerLogs.reduce((acc, l) => acc + (parseInt(l.durationMinutes, 10) || 0), 0);
+    totalFocusTime.textContent = (totalMinutes >= 60)
+      ? `${(totalMinutes / 60).toFixed(1)} hrs`
+      : `${totalMinutes} mins`;
+  }
+
+  updateTimerSubjectIndicator();
+}
+
+/**
+ * Update active subject text and dot inside dial
+ */
+function updateTimerSubjectIndicator() {
+  const textEl = document.getElementById("timerSubjectIndicatorText");
+  const assignedLabel = document.getElementById("timerAssignedSubjectLabel");
+  const dotEl = document.querySelector("#timerSubjectIndicator .indicator-dot");
+
+  let label = "General Study";
+  let color = "cs";
+
+  if (timerSelectedSubjectId && subjects && subjects.length > 0) {
+    const subj = subjects.find(s => s.id === timerSelectedSubjectId);
+    if (subj) {
+      label = subj.code ? `${subj.code} — ${subj.name}` : subj.name;
+      color = subj.color || "cs";
+    }
+  }
+
+  if (textEl) textEl.textContent = label;
+  if (assignedLabel) assignedLabel.textContent = label;
+
+  if (dotEl) {
+    const colorMap = {
+      cs: "#6366f1",
+      math: "#0284c7",
+      psych: "#8b5cf6",
+      physics: "#f59e0b"
+    };
+    dotEl.style.backgroundColor = colorMap[color] || "#6366f1";
+  }
+}
+
+/**
+ * Populate Subject dropdown in Focus Timer
+ */
+function populateTimerSubjectSelect() {
+  const select = document.getElementById("timerSubjectSelect");
+  if (!select) return;
+
+  const currentVal = timerSelectedSubjectId;
+  select.innerHTML = `<option value="">General Study (No Subject)</option>`;
+
+  if (subjects && subjects.length > 0) {
+    subjects.forEach((subj) => {
+      const opt = document.createElement("option");
+      opt.value = subj.id;
+      opt.textContent = `${subj.code ? subj.code + " — " : ""}${subj.name}`;
+      if (subj.id === currentVal) {
+        opt.selected = true;
+      }
+      select.appendChild(opt);
+    });
+  }
+}
+
+/**
+ * Render today's completed focus sessions log list
+ */
+function renderTimerLogs() {
+  const logList = document.getElementById("timerLogList");
+  const countBadge = document.getElementById("timerLogCountBadge");
+
+  if (!logList) return;
+
+  if (countBadge) {
+    countBadge.textContent = `${timerLogs.length} logged`;
+  }
+
+  if (!timerLogs || timerLogs.length === 0) {
+    logList.innerHTML = `
+      <div class="timer-log-empty">
+        <p>No focus sessions completed yet today.</p>
+        <span style="font-size: 0.75rem; color: var(--text-muted);">Start your first 25-minute Pomodoro session above!</span>
+      </div>
+    `;
+    return;
+  }
+
+  logList.innerHTML = timerLogs.slice(0, 10).map((log) => {
+    const subj = subjects ? subjects.find(s => s.id === log.subjectId) : null;
+    const subjName = subj ? (subj.code || subj.name) : "General Study";
+    const dateObj = new Date(log.timestamp);
+    const timeFormatted = isNaN(dateObj.getTime())
+      ? "Today"
+      : dateObj.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+
+    return `
+      <div class="timer-log-item">
+        <div class="log-item-left">
+          <span class="log-item-subject">${escapeHtml(subjName)}</span>
+          <span class="log-item-time">${escapeHtml(timeFormatted)}</span>
+        </div>
+        <div class="log-item-right">
+          <span class="log-item-duration">${log.durationMinutes || 25}m</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/**
+ * Update Weekly Study Hours card on Dashboard to reflect accumulated time
+ */
+function updateDashboardStudyHoursDisplay() {
+  const studyHoursCard = document.getElementById("cardStudyHours");
+  if (!studyHoursCard) return;
+
+  const numEl = studyHoursCard.querySelector(".metric-number");
+  const progressFill = studyHoursCard.querySelector(".metric-progress-fill");
+
+  if (numEl) {
+    numEl.textContent = totalStudyHours.toFixed(1);
+  }
+
+  if (progressFill) {
+    const pct = Math.min(100, Math.round((totalStudyHours / 25) * 100));
+    progressFill.style.width = `${pct}%`;
+  }
 }

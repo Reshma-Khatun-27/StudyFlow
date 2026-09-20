@@ -12,6 +12,9 @@ const StudyFlowStorage = (() => {
     SUBJECTS: "studyflow_subjects",
     TASKS: "studyflow_tasks",
     SESSIONS: "studyflow_sessions",
+    TIMER_LOGS: "studyflow_timer_logs",
+    TIMER_STATE: "studyflow_timer_state",
+    TOTAL_STUDY_HOURS: "studyflow_total_study_hours",
     INITIALIZED: "studyflow_initialized"
   };
 
@@ -211,6 +214,123 @@ const StudyFlowStorage = (() => {
   }
 
   /**
+   * Load completed focus timer session logs from LocalStorage.
+   *
+   * @param {Array} defaultLogs - Default logs if empty
+   * @returns {Array} List of completed focus session log objects
+   */
+  function loadTimerLogs(defaultLogs = []) {
+    if (!isAvailable()) return cloneData(defaultLogs);
+
+    try {
+      const raw = window.localStorage.getItem(KEYS.TIMER_LOGS);
+      if (!raw) return cloneData(defaultLogs);
+
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed;
+      }
+      return cloneData(defaultLogs);
+    } catch (err) {
+      console.error("StudyFlow: Error parsing timer logs.", err);
+      return cloneData(defaultLogs);
+    }
+  }
+
+  /**
+   * Save completed focus timer session logs to LocalStorage.
+   *
+   * @param {Array} logs - List of completed session log records
+   * @returns {boolean} True if saved
+   */
+  function saveTimerLogs(logs) {
+    if (!isAvailable()) return false;
+    try {
+      if (!Array.isArray(logs)) return false;
+      window.localStorage.setItem(KEYS.TIMER_LOGS, JSON.stringify(logs));
+      return true;
+    } catch (err) {
+      console.error("StudyFlow: Error saving timer logs.", err);
+      return false;
+    }
+  }
+
+  /**
+   * Load active timer state (for safe page refresh recovery).
+   *
+   * @param {Object|null} defaultState - Fallback state
+   * @returns {Object|null} Persisted timer state
+   */
+  function loadTimerState(defaultState = null) {
+    if (!isAvailable()) return defaultState;
+    try {
+      const raw = window.localStorage.getItem(KEYS.TIMER_STATE);
+      if (!raw) return defaultState;
+      const parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === "object") ? parsed : defaultState;
+    } catch (err) {
+      console.error("StudyFlow: Error loading timer state.", err);
+      return defaultState;
+    }
+  }
+
+  /**
+   * Save active timer state to LocalStorage.
+   *
+   * @param {Object} state - Timer state object
+   * @returns {boolean} True if saved
+   */
+  function saveTimerState(state) {
+    if (!isAvailable()) return false;
+    try {
+      if (!state || typeof state !== "object") return false;
+      window.localStorage.setItem(KEYS.TIMER_STATE, JSON.stringify(state));
+      return true;
+    } catch (err) {
+      console.error("StudyFlow: Error saving timer state.", err);
+      return false;
+    }
+  }
+
+  /**
+   * Load overall accumulated study hours from LocalStorage.
+   *
+   * @param {number} defaultHours - Baseline study hours (e.g. 18.5)
+   * @returns {number} Study hours
+   */
+  function loadTotalStudyHours(defaultHours = 18.5) {
+    if (!isAvailable()) return defaultHours;
+    try {
+      const raw = window.localStorage.getItem(KEYS.TOTAL_STUDY_HOURS);
+      if (raw === null) return defaultHours;
+      const parsed = parseFloat(raw);
+      return isNaN(parsed) ? defaultHours : parsed;
+    } catch (err) {
+      console.error("StudyFlow: Error loading total study hours.", err);
+      return defaultHours;
+    }
+  }
+
+  /**
+   * Save overall accumulated study hours to LocalStorage.
+   *
+   * @param {number} hours - Study hours
+   * @returns {boolean} True if saved
+   */
+  function saveTotalStudyHours(hours) {
+    if (!isAvailable()) return false;
+    try {
+      const val = parseFloat(hours);
+      if (isNaN(val)) return false;
+      window.localStorage.setItem(KEYS.TOTAL_STUDY_HOURS, String(val));
+      return true;
+    } catch (err) {
+      console.error("StudyFlow: Error saving total study hours.", err);
+      return false;
+    }
+  }
+
+  /**
    * Clear all StudyFlow persistent storage (useful for testing or resetting defaults)
    */
   function clearAll() {
@@ -219,6 +339,9 @@ const StudyFlowStorage = (() => {
       window.localStorage.removeItem(KEYS.SUBJECTS);
       window.localStorage.removeItem(KEYS.TASKS);
       window.localStorage.removeItem(KEYS.SESSIONS);
+      window.localStorage.removeItem(KEYS.TIMER_LOGS);
+      window.localStorage.removeItem(KEYS.TIMER_STATE);
+      window.localStorage.removeItem(KEYS.TOTAL_STUDY_HOURS);
       window.localStorage.removeItem(KEYS.INITIALIZED);
     } catch (err) {
       console.error("StudyFlow: Error clearing LocalStorage.", err);
@@ -235,6 +358,12 @@ const StudyFlowStorage = (() => {
     saveTasks,
     loadSessions,
     saveSessions,
+    loadTimerLogs,
+    saveTimerLogs,
+    loadTimerState,
+    saveTimerState,
+    loadTotalStudyHours,
+    saveTotalStudyHours,
     clearAll
   };
 })();
@@ -243,3 +372,4 @@ const StudyFlowStorage = (() => {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = StudyFlowStorage;
 }
+
