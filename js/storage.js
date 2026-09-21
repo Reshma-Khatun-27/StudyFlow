@@ -16,6 +16,7 @@ const StudyFlowStorage = (() => {
     TIMER_STATE: "studyflow_timer_state",
     TOTAL_STUDY_HOURS: "studyflow_total_study_hours",
     GAMIFICATION: "studyflow_gamification",
+    STREAK: "studyflow_streak",
     INITIALIZED: "studyflow_initialized"
   };
 
@@ -430,6 +431,346 @@ const StudyFlowStorage = (() => {
   }
 
   /**
+   * Helper: Calculate difference in whole calendar days between two YYYY-MM-DD date strings.
+   * Uses UTC midnight calculations to eliminate daylight saving time (DST) shifts.
+   *
+   * @param {string} dateStrA - Start date (YYYY-MM-DD)
+   * @param {string} dateStrB - End date (YYYY-MM-DD)
+   * @returns {number} Days difference (dateStrB - dateStrA)
+   */
+  function getDaysBetween(dateStrA, dateStrB) {
+    if (!dateStrA || !dateStrB) return 0;
+    const [y1, m1, d1] = dateStrA.split("-").map(Number);
+    const [y2, m2, d2] = dateStrB.split("-").map(Number);
+    const utc1 = Date.UTC(y1, m1 - 1, d1);
+    const utc2 = Date.UTC(y2, m2 - 1, d2);
+    return Math.round((utc2 - utc1) / 86400000);
+  }
+
+  /**
+   * Helper: Format Date object to YYYY-MM-DD string in local time.
+   *
+   * @param {Date} d - Date object
+   * @returns {string} YYYY-MM-DD
+   */
+  function formatISODate(d = new Date()) {
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  /**
+   * Pure streak calculator based on an array of study dates and an evaluation reference date.
+   *
+   * Rules:
+   * 1. A study day counts only when valid study activity is completed.
+   * 2. Multiple sessions on the same day do not create multiple streak days (deduplicated).
+   * 3. Consecutive calendar days increase the streak.
+   * 4. Missing a day breaks the current streak (resets to 0; or 1 on new session).
+   * 5. Keep the longest streak permanently.
+   *
+   * @param {Array<string>} studyDays - Array of date strings (YYYY-MM-DD)
+   * @param {string|Date} referenceDate - Evaluation reference date (defaults to today)
+   * @param {number} storedLongest - Existing longest streak record to preserve
+   * @returns {Object} { currentStreak, longestStreak, totalStudyDays, hasStudiedToday, lastStudyDate, daysSinceLastStudy }
+   */
+  function calculateStreak(studyDays = [], referenceDate = new Date(), storedLongest = 0) {
+    const refDateStr = (typeof referenceDate === "string")
+      ? referenceDate
+      : formatISODate(referenceDate);
+
+    // Filter, deduplicate, and sort chronologically
+    const uniqueDays = Array.from(
+      new Set((Array.isArray(studyDays) ? studyDays : []).filter(Boolean))
+    ).sort();
+
+    const totalStudyDays = uniqueDays.length;
+
+    if (totalStudyDays === 0) {
+      return {
+        currentStreak: 0,
+        longestStreak: Math.max(0, parseInt(storedLongest, 10) || 0),
+        totalStudyDays: 0,
+        hasStudiedToday: false,
+        lastStudyDate: null,
+        daysSinceLastStudy: null,
+        isStreakActive: false
+      };
+    }
+
+    // 1. Calculate all-time longest streak from historical study days
+    let maxHistoricalStreak = 0;
+    let tempStreak = 0;
+    let prevDay = null;
+
+    for (const day of uniqueDays) {
+      if (!prevDay) {
+        tempStreak = 1;
+      } else {
+        const diff = getDaysBetween(prevDay, day);
+        if (diff === 1) {
+          tempStreak++;
+        } else if (diff > 1) {
+          tempStreak = 1;
+        }
+      }
+      if (tempStreak > maxHistoricalStreak) {
+        maxHistoricalStreak = tempStreak;
+      }
+      prevDay = day;
+    }
+
+    // Longest streak is permanently kept and can never decrease
+    const longestStreak = Math.max(
+      parseInt(storedLongest, 10) || 0,
+      maxHistoricalStreak
+    );
+
+    // 2. Evaluate current streak relative to the reference date
+    // Consider dates up to reference date
+    const relevantDays = uniqueDays.filter(d => d <= refDateStr);
+    if (relevantDays.length === 0) {
+      return {
+        currentStreak: 0,
+        longestStreak,
+        totalStudyDays,
+        hasStudiedToday: false,
+        lastStudyDate: uniqueDays[uniqueDays.length - 1],
+        daysSinceLastStudy: null,
+        isStreakActive: false
+      };
+    }
+
+    const lastStudyDate = relevantDays[relevantDays.length - 1];
+    const daysSinceLastStudy = getDaysBetween(lastStudyDate, refDateStr);
+    const hasStudiedToday = (daysSinceLastStudy === 0);
+
+    let currentStreak = 0;
+
+    if (daysSinceLastStudy === 0) {
+      // Studied today: count consecutive days ending today
+      currentStreak = 1;
+      let curr = lastStudyDate;
+      for (let i = relevantDays.length - 2; i >= 0; i--) {
+        if (getDaysBetween(relevantDays[i], curr) === 1) {
+          currentStreak++;
+          curr = relevantDays[i];
+        } else {
+          break;
+        }
+      }
+    } else if (daysSinceLastStudy === 1) {
+      // Studied yesterday, but has not yet completed study today.
+      // Streak from yesterday is active and preserved for today.
+      currentStreak = 1;
+      let curr = lastStudyDate;
+      for (let i = relevantDays.length - 2; i >= 0; i--) {
+        if (getDaysBetween(relevantDays[i], curr) === 1) {
+          currentStreak++;
+          curr = relevantDays[i];
+        } else {
+          break;
+        }
+      }
+    } else {
+      // daysSinceLastStudy >= 2: A whole calendar day was missed! Streak is broken.
+      currentStreak = 0;
+    }
+
+    return {
+      currentStreak,
+      longestStreak: Math.max(longestStreak, currentStreak),
+      totalStudyDays,
+      hasStudiedToday,
+      lastStudyDate: uniqueDays[uniqueDays.length - 1],
+      daysSinceLastStudy,
+      isStreakActive: currentStreak > 0
+    };
+  }
+
+  /**
+   * Load streak state from LocalStorage.
+   * Recalculates current streak status relative to today's date so any missed days are properly detected.
+   *
+   * @param {Object} defaultStreak - Default streak state if storage is empty
+   * @returns {Object} Stored streak state object
+   */
+  function loadStreak(defaultStreak = null) {
+    const todayStr = formatISODate(new Date());
+
+    if (!isAvailable()) {
+      const fallback = defaultStreak || {
+        currentStreak: 0,
+        longestStreak: 0,
+        totalStudyDays: 0,
+        lastStudyDate: null,
+        studyDays: [],
+        history: []
+      };
+      const calculated = calculateStreak(fallback.studyDays, todayStr, fallback.longestStreak);
+      fallback.currentStreak = calculated.currentStreak;
+      fallback.longestStreak = calculated.longestStreak;
+      fallback.totalStudyDays = calculated.totalStudyDays;
+      return fallback;
+    }
+
+    try {
+      const raw = window.localStorage.getItem(KEYS.STREAK);
+      if (!raw) {
+        // Check if existing timer logs have completed focus sessions to seed initial study days
+        let initialDays = [];
+        try {
+          const rawLogs = window.localStorage.getItem(KEYS.TIMER_LOGS);
+          if (rawLogs) {
+            const parsedLogs = JSON.parse(rawLogs);
+            if (Array.isArray(parsedLogs)) {
+              initialDays = parsedLogs
+                .filter(l => l && l.timestamp)
+                .map(l => formatISODate(new Date(l.timestamp)));
+            }
+          }
+        } catch (e) {
+          // ignore error reading timer logs
+        }
+
+        const initial = defaultStreak || {
+          currentStreak: 0,
+          longestStreak: 0,
+          totalStudyDays: 0,
+          lastStudyDate: null,
+          studyDays: initialDays,
+          history: []
+        };
+
+        const calculated = calculateStreak(initial.studyDays, todayStr, initial.longestStreak);
+        initial.currentStreak = calculated.currentStreak;
+        initial.longestStreak = calculated.longestStreak;
+        initial.totalStudyDays = calculated.totalStudyDays;
+        initial.lastStudyDate = calculated.lastStudyDate;
+
+        saveStreak(initial);
+        return initial;
+      }
+
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        const studyDays = Array.isArray(parsed.studyDays) ? parsed.studyDays : [];
+        const storedLongest = parseInt(parsed.longestStreak, 10) || 0;
+        const calculated = calculateStreak(studyDays, todayStr, storedLongest);
+
+        parsed.studyDays = Array.from(new Set(studyDays)).sort();
+        parsed.currentStreak = calculated.currentStreak;
+        parsed.longestStreak = calculated.longestStreak;
+        parsed.totalStudyDays = calculated.totalStudyDays;
+        parsed.lastStudyDate = calculated.lastStudyDate;
+        parsed.history = Array.isArray(parsed.history) ? parsed.history : [];
+
+        // Re-save with updated calculations
+        saveStreak(parsed);
+        return parsed;
+      }
+    } catch (err) {
+      console.error("StudyFlow: Error loading streak from storage. Initializing clean streak.", err);
+    }
+
+    const fallback = defaultStreak || {
+      currentStreak: 0,
+      longestStreak: 0,
+      totalStudyDays: 0,
+      lastStudyDate: null,
+      studyDays: [],
+      history: []
+    };
+    saveStreak(fallback);
+    return fallback;
+  }
+
+  /**
+   * Save streak state to LocalStorage.
+   *
+   * @param {Object} streakData - Streak state object
+   * @returns {boolean} True if saved successfully
+   */
+  function saveStreak(streakData) {
+    if (!isAvailable()) return false;
+    try {
+      if (!streakData || typeof streakData !== "object") return false;
+      window.localStorage.setItem(KEYS.STREAK, JSON.stringify(streakData));
+      return true;
+    } catch (err) {
+      console.error("StudyFlow: Error saving streak state.", err);
+      return false;
+    }
+  }
+
+  /**
+   * Record a valid study activity (completed focus session or coursework task).
+   * Automatically adds the calendar day to studyDays (deduplicating),
+   * updates current streak, updates and permanently keeps longest streak,
+   * updates total study days, and persists to LocalStorage.
+   *
+   * @param {string} activityType - "focus_session" | "task_completed"
+   * @param {Object} details - Additional metadata (e.g. durationMinutes, subjectId, taskId)
+   * @param {string|Date} customDate - Optional custom date (for testing or backfills)
+   * @returns {Object} Updated streak state
+   */
+  function recordStudyActivity(activityType = "focus_session", details = {}, customDate = null) {
+    const dateStr = customDate
+      ? (typeof customDate === "string" ? customDate : formatISODate(customDate))
+      : formatISODate(new Date());
+
+    const streakData = loadStreak();
+    const existingDays = Array.isArray(streakData.studyDays) ? streakData.studyDays : [];
+
+    // Add date if not already present
+    if (!existingDays.includes(dateStr)) {
+      existingDays.push(dateStr);
+    }
+    const uniqueDays = Array.from(new Set(existingDays)).sort();
+
+    // Recalculate streak metrics with dateStr as the evaluation reference
+    const calc = calculateStreak(uniqueDays, dateStr, streakData.longestStreak || 0);
+
+    streakData.studyDays = uniqueDays;
+    streakData.currentStreak = calc.currentStreak;
+    streakData.longestStreak = Math.max(streakData.longestStreak || 0, calc.longestStreak);
+    streakData.totalStudyDays = calc.totalStudyDays;
+    streakData.lastStudyDate = dateStr;
+
+    if (!Array.isArray(streakData.history)) {
+      streakData.history = [];
+    }
+    streakData.history.unshift({
+      id: "act-" + Date.now() + "-" + Math.random().toString(36).substr(2, 4),
+      type: activityType,
+      date: dateStr,
+      timestamp: new Date().toISOString(),
+      details
+    });
+
+    // Keep history bounded to last 100 activities
+    if (streakData.history.length > 100) {
+      streakData.history = streakData.history.slice(0, 100);
+    }
+
+    saveStreak(streakData);
+    return streakData;
+  }
+
+  /**
+   * Clear streak storage
+   */
+  function clearStreak() {
+    if (!isAvailable()) return;
+    try {
+      window.localStorage.removeItem(KEYS.STREAK);
+    } catch (err) {
+      console.error("StudyFlow: Error clearing streak storage.", err);
+    }
+  }
+
+  /**
    * Clear all StudyFlow persistent storage (useful for testing or resetting defaults)
    */
   function clearAll() {
@@ -442,6 +783,7 @@ const StudyFlowStorage = (() => {
       window.localStorage.removeItem(KEYS.TIMER_STATE);
       window.localStorage.removeItem(KEYS.TOTAL_STUDY_HOURS);
       window.localStorage.removeItem(KEYS.GAMIFICATION);
+      window.localStorage.removeItem(KEYS.STREAK);
       window.localStorage.removeItem(KEYS.INITIALIZED);
     } catch (err) {
       console.error("StudyFlow: Error clearing LocalStorage.", err);
@@ -452,6 +794,13 @@ const StudyFlowStorage = (() => {
   return {
     KEYS,
     isAvailable,
+    getDaysBetween,
+    formatISODate,
+    calculateStreak,
+    loadStreak,
+    saveStreak,
+    recordStudyActivity,
+    clearStreak,
     loadSubjects,
     saveSubjects,
     loadTasks,

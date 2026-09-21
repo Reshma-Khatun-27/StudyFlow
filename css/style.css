@@ -737,6 +737,49 @@ button {
   margin-top: auto;
 }
 
+/* Streak Card Detail Stats */
+.streak-card-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 0.35rem;
+  margin-bottom: 0.65rem;
+  padding: 0.5rem 0.65rem;
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.streak-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  flex: 1;
+}
+
+.streak-stat-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.streak-stat-value {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.streak-stat-divider {
+  width: 1px;
+  height: 24px;
+  background-color: var(--border-subtle);
+  flex-shrink: 0;
+}
+
 /* Progress Bar on metric cards */
 .metric-progress-track {
   width: 100%;

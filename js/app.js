@@ -381,8 +381,17 @@ let taskFilters = {
 const XP_PER_LEVEL = 1000;
 let userLevel = 3;
 let currentXp = 820;
-let totalXp = 2820;
 let awardedTaskIds = ["task1", "task2", "task3"];
+
+// Active tracking for Study Streak System
+let streakData = {
+  currentStreak: 0,
+  longestStreak: 0,
+  totalStudyDays: 0,
+  lastStudyDate: null,
+  studyDays: [],
+  history: []
+};
 
 // ============================================================================
 // Initialization on DOM Load
@@ -400,6 +409,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initWeeklyPlannerFeature();
   initTimerFeature();
   initGamificationFeature();
+  initStreakFeature();
 });
 
 // ============================================================================
@@ -480,6 +490,7 @@ function switchView(viewName) {
     dashboardView.classList.add("active");
     if (navDashboard) navDashboard.classList.add("active");
     updateDashboardGamificationDisplay();
+    updateDashboardStreakDisplay();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
@@ -1034,6 +1045,7 @@ function handleToggleTaskComplete(taskId) {
       }
       awardXP(20, `Completed task: ${task.title}`);
     }
+    recordStudyActivity("task_completed", { taskId: task.id, title: task.title });
   }
 
   // Persist updated completion state immediately
@@ -1181,6 +1193,7 @@ function handleSaveTask(e) {
           if (!awardedTaskIds.includes(id)) awardedTaskIds.push(id);
           awardXP(20, `Completed task: ${title}`);
         }
+        recordStudyActivity("task_completed", { taskId: id, title });
       }
     }
   } else {
@@ -1200,6 +1213,7 @@ function handleSaveTask(e) {
     if (completed) {
       awardedTaskIds.push(newTask.id);
       awardXP(20, `Completed task: ${title}`);
+      recordStudyActivity("task_completed", { taskId: newTask.id, title });
     }
   }
 
@@ -1835,6 +1849,7 @@ function initTaskCheckboxes() {
           const titleEl = taskItem.querySelector(".task-title");
           const taskTitle = titleEl ? titleEl.textContent.trim() : "Dashboard Task";
           awardXP(20, `Completed task: ${taskTitle}`);
+          recordStudyActivity("task_completed", { taskId, title: taskTitle });
         }
       } else {
         taskItem.classList.remove("completed");
@@ -2887,7 +2902,13 @@ function handleTimerCompletion(shouldChime = true) {
     // 4. Award +30 XP for completing a 25m focus session
     awardXP(30, "Completed Focus Session (25m)");
 
-    // 5. Update banner
+    // 5. Record study streak activity for completed focus session
+    recordStudyActivity("focus_session", {
+      durationMinutes: 25,
+      subjectId: timerSelectedSubjectId || null
+    });
+
+    // 6. Update banner
     const subjObj = subjects.find(s => s.id === timerSelectedSubjectId);
     const subjName = subjObj ? (subjObj.code || subjObj.name) : "General Study";
 
@@ -3339,4 +3360,133 @@ function playLevelUpChime() {
   } catch (e) {
     // Autoplay or audio not allowed
   }
+}
+
+// ============================================================================
+// 11. Study Streak System
+// ============================================================================
+
+/**
+ * Initialize Study Streak System from LocalStorage and render dashboard card
+ */
+function initStreakFeature() {
+  if (typeof StudyFlowStorage !== "undefined") {
+    streakData = StudyFlowStorage.loadStreak();
+  }
+  updateDashboardStreakDisplay();
+}
+
+/**
+ * Update Dashboard Streak Card (#cardStreak) with current streak, longest streak,
+ * total study days, active status badge, and helpful subtext.
+ */
+function updateDashboardStreakDisplay() {
+  const badgeEl = document.getElementById("cardStreakBadge");
+  const currentEl = document.getElementById("cardStreakCurrent");
+  const unitEl = document.getElementById("cardStreakUnit");
+  const longestEl = document.getElementById("cardStreakLongest");
+  const totalDaysEl = document.getElementById("cardStreakTotalDays");
+  const subtextEl = document.getElementById("cardStreakSubtext");
+
+  const current = Math.max(0, parseInt(streakData.currentStreak, 10) || 0);
+  const longest = Math.max(current, parseInt(streakData.longestStreak, 10) || 0);
+  const totalDays = Math.max(0, parseInt(streakData.totalStudyDays, 10) || 0);
+
+  if (currentEl) {
+    currentEl.textContent = current;
+  }
+
+  if (unitEl) {
+    unitEl.textContent = current === 1 ? "Day" : "Days";
+  }
+
+  if (longestEl) {
+    longestEl.textContent = longest;
+  }
+
+  if (totalDaysEl) {
+    totalDaysEl.textContent = totalDays;
+  }
+
+  // Determine today's completion status
+  const todayStr = (typeof StudyFlowStorage !== "undefined" && typeof StudyFlowStorage.formatISODate === "function")
+    ? StudyFlowStorage.formatISODate(new Date())
+    : (new Date()).toISOString().split("T")[0];
+
+  const studiedToday = Array.isArray(streakData.studyDays) && streakData.studyDays.includes(todayStr);
+
+  if (badgeEl) {
+    badgeEl.classList.remove("positive", "neutral");
+    if (studiedToday) {
+      badgeEl.classList.add("positive");
+      badgeEl.textContent = current > 1 ? `🔥 ${current} Days Streak` : `🔥 1 Day Streak`;
+    } else if (current > 0) {
+      badgeEl.classList.add("neutral");
+      badgeEl.textContent = `⏳ Study Today`;
+    } else {
+      badgeEl.classList.add("neutral");
+      badgeEl.textContent = `🌱 Ready to Start`;
+    }
+  }
+
+  if (subtextEl) {
+    if (studiedToday) {
+      subtextEl.textContent = `Great job! Today's study activity recorded.`;
+    } else if (current > 0) {
+      subtextEl.textContent = `Complete a focus session today to keep your streak going!`;
+    } else {
+      subtextEl.textContent = `Complete a focus session today to start your streak!`;
+    }
+  }
+}
+
+/**
+ * Record a valid study activity (completed focus session or coursework task),
+ * update streak metrics, and persist to LocalStorage.
+ *
+ * @param {string} activityType - "focus_session" | "task_completed"
+ * @param {Object} details - Additional details
+ * @param {string|Date} customDate - Optional custom date
+ * @returns {Object} Updated streak data
+ */
+function recordStudyActivity(activityType = "focus_session", details = {}, customDate = null) {
+  if (typeof StudyFlowStorage !== "undefined") {
+    streakData = StudyFlowStorage.recordStudyActivity(activityType, details, customDate);
+  } else {
+    // In-memory fallback
+    const dateStr = customDate
+      ? (typeof customDate === "string" ? customDate : customDate.toISOString().split("T")[0])
+      : (new Date()).toISOString().split("T")[0];
+
+    if (!Array.isArray(streakData.studyDays)) streakData.studyDays = [];
+    if (!streakData.studyDays.includes(dateStr)) {
+      streakData.studyDays.push(dateStr);
+      streakData.studyDays.sort();
+    }
+    streakData.totalStudyDays = streakData.studyDays.length;
+    streakData.lastStudyDate = dateStr;
+    streakData.currentStreak = (streakData.currentStreak || 0) + 1;
+    streakData.longestStreak = Math.max(streakData.longestStreak || 0, streakData.currentStreak);
+  }
+
+  updateDashboardStreakDisplay();
+  return streakData;
+}
+
+// Expose globally for testing or console inspection
+if (typeof window !== "undefined") {
+  window.initStreakFeature = initStreakFeature;
+  window.updateDashboardStreakDisplay = updateDashboardStreakDisplay;
+  window.recordStudyActivity = recordStudyActivity;
+}
+
+// Export for Node/CommonJS test environments if available
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    initStreakFeature,
+    updateDashboardStreakDisplay,
+    recordStudyActivity,
+    getStreakData: () => streakData,
+    setStreakData: (d) => { streakData = d; }
+  };
 }

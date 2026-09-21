@@ -138,11 +138,37 @@ In this stage, the student gamification and leveling system has been implemented
 
 ---
 
+### Stage 9: Study Streak System
+In this stage, the habit streak tracking system has been implemented:
+- **Activity-Based Tracking**:
+  - Automatically records study activity upon completion of Pomodoro focus sessions (25-minute deep focus interval) or completed coursework tasks.
+  - A study day counts only when valid study activity is completed.
+  - Multiple sessions or tasks on the same calendar day are deduplicated and do not create multiple streak days.
+- **Consecutive Days & Broken Streak Rules**:
+  - Consecutive calendar days increment the active streak (`+1 Day`).
+  - Missing an entire calendar day breaks the streak (resets to `0` if unbroken activity ceases, or restarts at `1` upon completing the next study session).
+  - Preserves yesterday's streak during the current day so the student has the entire day to continue their streak.
+- **Permanent Longest Streak**:
+  - Automatically records and permanently maintains the student's all-time longest streak in LocalStorage.
+  - Never decrements, even when an active streak is broken.
+- **Clean Dashboard Metric Card**:
+  - Refactored `#cardStreak` to display:
+    - **Current Streak**: Main bold day counter (`#cardStreakCurrent`).
+    - **Longest Streak**: Secondary stat pill (`#cardStreakLongest`).
+    - **Total Study Days**: All-time unique study days count (`#cardStreakTotalDays`).
+    - **Status Badge & Guidance Subtext**: Contextual message indicating whether today's activity is complete or pending.
+  - Clean, distraction-free aesthetic with zero unnecessary gamification clutter.
+- **Full Persistence**:
+  - Persists streak metrics, study days set, and activity history to `studyflow_streak` in LocalStorage.
+  - Safely handles page refreshes and multi-day browser return visits.
+
+---
+
 ## 🛠️ Tech Stack
 
 - **HTML5**: Semantic document hierarchy (`<aside>`, `<main>`, `<section>`, `<article>`, `<footer>`, `<dialog>`, SVG circular dial).
 - **CSS3**: Custom design system using CSS Custom Properties (deep violet/indigo theme), CSS Grid, Flexbox, modals, custom badges, animated SVG dials, floating toasts, and media queries.
-- **Vanilla JavaScript**: Modular `StudyFlowStorage` utility, in-memory state synchronization, Web Audio API synthesis, gamification leveling engine, calendar week math, timer state recovery, and CRUD handlers.
+- **Vanilla JavaScript**: Modular `StudyFlowStorage` utility, in-memory state synchronization, Web Audio API synthesis, gamification leveling engine, calendar week math, timer state recovery, streak tracking engine, and CRUD handlers.
 
 ---
 
@@ -150,12 +176,12 @@ In this stage, the student gamification and leveling system has been implemented
 
 ```text
 StudyFlow/
-├── index.html          # Main HTML5 entry point with dashboard, subjects, tasks, planner & focus timer views
+├── index.html          # Main HTML5 entry point with dashboard, subjects, tasks, planner, focus timer & streak card
 ├── css/
-│   └── style.css       # Design system, cards, subject grid, task manager, weekly planner, focus timer, XP toasts & styles
+│   └── style.css       # Design system, cards, subject grid, task manager, weekly planner, focus timer, streak card & styles
 ├── js/
-│   ├── storage.js      # LocalStorage persistence utility module (StudyFlowStorage)
-│   └── app.js          # UI interactivity, view routing, subjects, tasks, planner, focus timer & gamification engine
+│   ├── storage.js      # LocalStorage persistence utility module (StudyFlowStorage with streak engine)
+│   └── app.js          # UI interactivity, view routing, subjects, tasks, planner, focus timer, gamification & streak system
 ├── assets/
 │   └── logo.svg        # Vector logo asset
 └── README.md           # Project documentation and guide
@@ -167,9 +193,9 @@ StudyFlow/
 
 1. Open the project folder `StudyFlow`.
 2. Double-click `index.html` to view it in any modern browser (Chrome, Edge, Firefox, Safari).
-3. Check off tasks or run the Focus Timer to earn XP (+20 XP / +30 XP).
-4. Watch the XP progress bar advance toward the next level and celebrate automatic level-ups!
-5. Refresh the browser at any time — all tasks, planner sessions, timer stats, XP, and levels remain saved!
+3. Check off tasks or run the Focus Timer to complete study sessions and earn XP.
+4. Watch the Study Streak card advance and track your current streak, longest streak, and total study days!
+5. Refresh the browser at any time — all tasks, planner sessions, timer stats, XP, levels, and streak records remain saved!
 
 ---
 
@@ -183,4 +209,4 @@ StudyFlow/
 - [x] **Stage 6**: Weekly Study Planner (Monday–Sunday, Sessions CRUD, Persistence).
 - [x] **Stage 7**: Interactive Pomodoro Focus Timer.
 - [x] **Stage 8**: Gamification & XP System.
-- [ ] **Stage 9**: Daily Missions & Streak Habit Tracker.
+- [x] **Stage 9**: Study Streak System.

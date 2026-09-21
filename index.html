@@ -263,14 +263,25 @@
                       d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
                   </svg>
                 </div>
-                <span class="metric-trend-badge positive">🔥 Top 5%</span>
+                <span class="metric-trend-badge neutral" id="cardStreakBadge">🔥 Daily Streak</span>
               </div>
-              <div class="metric-title">Current Streak</div>
+              <div class="metric-title" id="cardStreakTitle">Current Streak</div>
               <div class="metric-value-row">
-                <span class="metric-number">12</span>
-                <span class="metric-unit">Days</span>
+                <span class="metric-number" id="cardStreakCurrent">0</span>
+                <span class="metric-unit" id="cardStreakUnit">Days</span>
               </div>
-              <p class="metric-subtext">Personal best streak this term!</p>
+              <div class="streak-card-stats" id="cardStreakStats">
+                <div class="streak-stat-item">
+                  <span class="streak-stat-label">Longest Streak</span>
+                  <span class="streak-stat-value"><span id="cardStreakLongest">0</span> Days</span>
+                </div>
+                <div class="streak-stat-divider" aria-hidden="true"></div>
+                <div class="streak-stat-item">
+                  <span class="streak-stat-label">Total Study Days</span>
+                  <span class="streak-stat-value"><span id="cardStreakTotalDays">0</span> Days</span>
+                </div>
+              </div>
+              <p class="metric-subtext" id="cardStreakSubtext">Complete a focus session today to start your streak!</p>
             </article>
 
             <!-- Card 2: Total XP & Level -->
