@@ -17,6 +17,7 @@ const StudyFlowStorage = (() => {
     TOTAL_STUDY_HOURS: "studyflow_total_study_hours",
     GAMIFICATION: "studyflow_gamification",
     STREAK: "studyflow_streak",
+    DAILY_MISSION: "studyflow_daily_mission",
     INITIALIZED: "studyflow_initialized"
   };
 
@@ -770,6 +771,216 @@ const StudyFlowStorage = (() => {
     }
   }
 
+  // ==========================================================================
+  // Today's Mission (Daily Study Mission System)
+  // ==========================================================================
+
+  const MISSION_TEMPLATES = [
+    {
+      id: "complete_2_tasks",
+      type: "tasks",
+      title: "Complete 2 Coursework Tasks",
+      description: "Check off 2 coursework study tasks from your study list today.",
+      target: 2,
+      unit: "tasks",
+      icon: "📝"
+    },
+    {
+      id: "complete_focus_session",
+      type: "focus_session",
+      title: "Complete One Focus Session",
+      description: "Finish 1 focused Pomodoro study block (25 mins) in the Focus Timer.",
+      target: 1,
+      unit: "sessions",
+      icon: "⏱️"
+    },
+    {
+      id: "study_30_minutes",
+      type: "study_minutes",
+      title: "Study for 30 Minutes",
+      description: "Accumulate at least 30 minutes of deep focus study time today.",
+      target: 30,
+      unit: "minutes",
+      icon: "⏳"
+    },
+    {
+      id: "complete_pending_assignment",
+      type: "pending_assignment",
+      title: "Complete a Coursework Assignment",
+      description: "Complete and check off 1 pending coursework assignment today.",
+      target: 1,
+      unit: "tasks",
+      icon: "🎯"
+    }
+  ];
+
+  /**
+   * Deterministically select a mission template for a given calendar date string.
+   *
+   * @param {string} dateStr - YYYY-MM-DD string
+   * @returns {Object} Mission template
+   */
+  function getMissionTemplateForDate(dateStr) {
+    const d = dateStr || formatISODate(new Date());
+    let hash = 0;
+    for (let i = 0; i < d.length; i++) {
+      hash = ((hash << 5) - hash + d.charCodeAt(i)) | 0;
+    }
+    const index = Math.abs(hash) % MISSION_TEMPLATES.length;
+    return cloneData(MISSION_TEMPLATES[index]);
+  }
+
+  /**
+   * Generate a fresh daily mission object for a date.
+   *
+   * @param {string} dateStr - YYYY-MM-DD
+   * @param {string|number|Object} templateOverride - Optional template ID, index, or template object
+   * @returns {Object} Mission object
+   */
+  function generateDailyMission(dateStr = null, templateOverride = null) {
+    const d = dateStr || formatISODate(new Date());
+    let template;
+    if (templateOverride && typeof templateOverride === "object") {
+      template = templateOverride;
+    } else if (typeof templateOverride === "string") {
+      template = MISSION_TEMPLATES.find(t => t.id === templateOverride) || getMissionTemplateForDate(d);
+    } else if (typeof templateOverride === "number") {
+      template = MISSION_TEMPLATES[Math.abs(templateOverride) % MISSION_TEMPLATES.length];
+    } else {
+      template = getMissionTemplateForDate(d);
+    }
+
+    return {
+      date: d,
+      missionId: template.id,
+      type: template.type,
+      title: template.title,
+      description: template.description,
+      target: template.target,
+      currentProgress: 0,
+      unit: template.unit,
+      icon: template.icon || "🎯",
+      xpReward: 50,
+      completed: false,
+      xpAwarded: false,
+      completedAt: null
+    };
+  }
+
+  /**
+   * Load the active daily mission from LocalStorage.
+   * If the stored mission is from an earlier date (or none exists), generates
+   * and saves a new mission for the given date.
+   *
+   * @param {string} dateStr - YYYY-MM-DD
+   * @returns {Object} Mission object
+   */
+  function loadDailyMission(dateStr = null) {
+    const todayStr = dateStr || formatISODate(new Date());
+
+    if (!isAvailable()) {
+      return generateDailyMission(todayStr);
+    }
+
+    try {
+      const raw = window.localStorage.getItem(KEYS.DAILY_MISSION);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && parsed.date === todayStr) {
+          return parsed;
+        }
+      }
+    } catch (err) {
+      console.error("StudyFlow: Error loading daily mission. Generating fresh mission.", err);
+    }
+
+    // New calendar day or empty: generate fresh mission
+    const freshMission = generateDailyMission(todayStr);
+    saveDailyMission(freshMission);
+    return freshMission;
+  }
+
+  /**
+   * Save daily mission state to LocalStorage.
+   *
+   * @param {Object} missionData - Mission state object
+   * @returns {boolean} True if successfully saved
+   */
+  function saveDailyMission(missionData) {
+    if (!isAvailable()) return false;
+    try {
+      if (!missionData || typeof missionData !== "object") return false;
+      window.localStorage.setItem(KEYS.DAILY_MISSION, JSON.stringify(missionData));
+      return true;
+    } catch (err) {
+      console.error("StudyFlow: Error saving daily mission.", err);
+      return false;
+    }
+  }
+
+  /**
+   * Update progress for today's mission.
+   *
+   * @param {string} activityType - "tasks" | "task_completed" | "focus_session" | "study_minutes" | "pending_assignment"
+   * @param {number} amount - Amount to add to progress
+   * @param {string} dateStr - Optional date string
+   * @returns {Object} { mission, newlyCompleted }
+   */
+  function updateDailyMissionProgress(activityType, amount = 1, dateStr = null) {
+    const todayStr = dateStr || formatISODate(new Date());
+    const mission = loadDailyMission(todayStr);
+
+    let progressIncrement = 0;
+
+    if (mission.type === "tasks" && (activityType === "tasks" || activityType === "task_completed")) {
+      progressIncrement = amount;
+    } else if (mission.type === "pending_assignment" && (activityType === "pending_assignment" || activityType === "task_completed" || activityType === "tasks")) {
+      progressIncrement = amount;
+    } else if (mission.type === "focus_session" && (activityType === "focus_session" || activityType === "focus_completed")) {
+      progressIncrement = amount;
+    } else if (mission.type === "study_minutes") {
+      if (activityType === "study_minutes") {
+        progressIncrement = amount;
+      } else if (activityType === "focus_session" || activityType === "focus_completed") {
+        progressIncrement = (typeof amount === "number" && amount > 1) ? amount : 25;
+      }
+    }
+
+    if (progressIncrement > 0) {
+      mission.currentProgress = Math.min(
+        mission.target * 2,
+        (mission.currentProgress || 0) + progressIncrement
+      );
+    }
+
+    let newlyCompleted = false;
+
+    // Check completion state
+    if (mission.currentProgress >= mission.target) {
+      mission.completed = true;
+      if (!mission.xpAwarded) {
+        mission.xpAwarded = true;
+        mission.completedAt = new Date().toISOString();
+        newlyCompleted = true;
+      }
+    }
+
+    saveDailyMission(mission);
+    return { mission, newlyCompleted };
+  }
+
+  /**
+   * Clear daily mission storage
+   */
+  function clearDailyMission() {
+    if (!isAvailable()) return;
+    try {
+      window.localStorage.removeItem(KEYS.DAILY_MISSION);
+    } catch (err) {
+      console.error("StudyFlow: Error clearing daily mission storage.", err);
+    }
+  }
+
   /**
    * Clear all StudyFlow persistent storage (useful for testing or resetting defaults)
    */
@@ -784,6 +995,7 @@ const StudyFlowStorage = (() => {
       window.localStorage.removeItem(KEYS.TOTAL_STUDY_HOURS);
       window.localStorage.removeItem(KEYS.GAMIFICATION);
       window.localStorage.removeItem(KEYS.STREAK);
+      window.localStorage.removeItem(KEYS.DAILY_MISSION);
       window.localStorage.removeItem(KEYS.INITIALIZED);
     } catch (err) {
       console.error("StudyFlow: Error clearing LocalStorage.", err);
@@ -801,6 +1013,13 @@ const StudyFlowStorage = (() => {
     saveStreak,
     recordStudyActivity,
     clearStreak,
+    MISSION_TEMPLATES,
+    getMissionTemplateForDate,
+    generateDailyMission,
+    loadDailyMission,
+    saveDailyMission,
+    updateDailyMissionProgress,
+    clearDailyMission,
     loadSubjects,
     saveSubjects,
     loadTasks,

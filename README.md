@@ -164,11 +164,33 @@ In this stage, the habit streak tracking system has been implemented:
 
 ---
 
+### Stage 10: Today's Mission & Daily Quests
+In this stage, the dynamic daily mission system has been implemented:
+- **Four Core Daily Mission Types**:
+  - **Complete 2 Tasks** (`complete_2_tasks`): Complete 2 coursework study tasks.
+  - **Complete One Focus Session** (`complete_focus_session`): Complete 1 Pomodoro focus interval (25 mins).
+  - **Study for 30 Minutes** (`study_30_minutes`): Accumulate at least 30 minutes of focused study time.
+  - **Complete a Pending Assignment** (`complete_pending_assignment`): Complete 1 pending assignment.
+- **Dynamic Dashboard Mission Card**:
+  - Highlights the day's assigned mission with icon, category tag, title, detailed description, and a `+50 XP Bonus` badge.
+  - Interactive visual progress bar (0% to 100%) and counter (e.g. `1 / 2 Tasks (50%)`).
+  - Contextual status pill (`In Progress` vs `✅ Completed!`).
+  - Glassmorphic daily reward widget that transitions to celebratory styling upon completion.
+- **+50 XP Bonus Award & Duplicate Protection**:
+  - Completing the day's mission immediately awards a **+50 XP bonus** and triggers an animated floating XP toast.
+  - Strict duplicate prevention ensures the mission bonus is awarded only once per calendar day, even if tasks or focus sessions are repeatedly triggered.
+- **Calendar Day Rollover**:
+  - Each calendar day automatically generates a new mission tailored for that day with progress reset to 0 and fresh +50 XP bonus eligibility.
+- **Full LocalStorage Persistence**:
+  - Persists active mission, progress, completion status, and award flags to `studyflow_daily_mission`.
+
+---
+
 ## 🛠️ Tech Stack
 
 - **HTML5**: Semantic document hierarchy (`<aside>`, `<main>`, `<section>`, `<article>`, `<footer>`, `<dialog>`, SVG circular dial).
-- **CSS3**: Custom design system using CSS Custom Properties (deep violet/indigo theme), CSS Grid, Flexbox, modals, custom badges, animated SVG dials, floating toasts, and media queries.
-- **Vanilla JavaScript**: Modular `StudyFlowStorage` utility, in-memory state synchronization, Web Audio API synthesis, gamification leveling engine, calendar week math, timer state recovery, streak tracking engine, and CRUD handlers.
+- **CSS3**: Custom design system using CSS Custom Properties (deep violet/indigo theme), CSS Grid, Flexbox, modals, custom badges, animated SVG dials, floating toasts, mission card, and media queries.
+- **Vanilla JavaScript**: Modular `StudyFlowStorage` utility, in-memory state synchronization, Web Audio API synthesis, gamification leveling engine, calendar week math, timer state recovery, streak tracking engine, daily mission system, and CRUD handlers.
 
 ---
 
@@ -176,12 +198,12 @@ In this stage, the habit streak tracking system has been implemented:
 
 ```text
 StudyFlow/
-├── index.html          # Main HTML5 entry point with dashboard, subjects, tasks, planner, focus timer & streak card
+├── index.html          # Main HTML5 entry point with dashboard, today's mission card, subjects, tasks, planner, focus timer & streak card
 ├── css/
-│   └── style.css       # Design system, cards, subject grid, task manager, weekly planner, focus timer, streak card & styles
+│   └── style.css       # Design system, cards, mission card, subject grid, task manager, weekly planner, focus timer, streak card & styles
 ├── js/
-│   ├── storage.js      # LocalStorage persistence utility module (StudyFlowStorage with streak engine)
-│   └── app.js          # UI interactivity, view routing, subjects, tasks, planner, focus timer, gamification & streak system
+│   ├── storage.js      # LocalStorage persistence utility module (StudyFlowStorage with streak & daily mission engines)
+│   └── app.js          # UI interactivity, view routing, subjects, tasks, planner, focus timer, gamification, streak & mission system
 ├── assets/
 │   └── logo.svg        # Vector logo asset
 └── README.md           # Project documentation and guide
@@ -193,9 +215,9 @@ StudyFlow/
 
 1. Open the project folder `StudyFlow`.
 2. Double-click `index.html` to view it in any modern browser (Chrome, Edge, Firefox, Safari).
-3. Check off tasks or run the Focus Timer to complete study sessions and earn XP.
+3. Check off tasks or run the Focus Timer to progress toward **Today's Mission** and earn the +50 XP bonus!
 4. Watch the Study Streak card advance and track your current streak, longest streak, and total study days!
-5. Refresh the browser at any time — all tasks, planner sessions, timer stats, XP, levels, and streak records remain saved!
+5. Refresh the browser at any time — all tasks, planner sessions, timer stats, XP, levels, streak records, and daily mission state remain saved!
 
 ---
 
@@ -210,3 +232,4 @@ StudyFlow/
 - [x] **Stage 7**: Interactive Pomodoro Focus Timer.
 - [x] **Stage 8**: Gamification & XP System.
 - [x] **Stage 9**: Study Streak System.
+- [x] **Stage 10**: Today's Mission & Daily Quests.

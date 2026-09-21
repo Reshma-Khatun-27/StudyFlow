@@ -393,6 +393,9 @@ let streakData = {
   history: []
 };
 
+// Active tracking for Today's Mission System
+let dailyMission = null;
+
 // ============================================================================
 // Initialization on DOM Load
 // ============================================================================
@@ -410,6 +413,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initTimerFeature();
   initGamificationFeature();
   initStreakFeature();
+  initDailyMissionFeature();
 });
 
 // ============================================================================
@@ -491,6 +495,7 @@ function switchView(viewName) {
     if (navDashboard) navDashboard.classList.add("active");
     updateDashboardGamificationDisplay();
     updateDashboardStreakDisplay();
+    renderDailyMissionCard();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
@@ -1046,6 +1051,8 @@ function handleToggleTaskComplete(taskId) {
       awardXP(20, `Completed task: ${task.title}`);
     }
     recordStudyActivity("task_completed", { taskId: task.id, title: task.title });
+    handleDailyMissionProgress("tasks", 1);
+    handleDailyMissionProgress("pending_assignment", 1);
   }
 
   // Persist updated completion state immediately
@@ -1194,6 +1201,8 @@ function handleSaveTask(e) {
           awardXP(20, `Completed task: ${title}`);
         }
         recordStudyActivity("task_completed", { taskId: id, title });
+        handleDailyMissionProgress("tasks", 1);
+        handleDailyMissionProgress("pending_assignment", 1);
       }
     }
   } else {
@@ -1214,6 +1223,8 @@ function handleSaveTask(e) {
       awardedTaskIds.push(newTask.id);
       awardXP(20, `Completed task: ${title}`);
       recordStudyActivity("task_completed", { taskId: newTask.id, title });
+      handleDailyMissionProgress("tasks", 1);
+      handleDailyMissionProgress("pending_assignment", 1);
     }
   }
 
@@ -1850,6 +1861,8 @@ function initTaskCheckboxes() {
           const taskTitle = titleEl ? titleEl.textContent.trim() : "Dashboard Task";
           awardXP(20, `Completed task: ${taskTitle}`);
           recordStudyActivity("task_completed", { taskId, title: taskTitle });
+          handleDailyMissionProgress("tasks", 1);
+          handleDailyMissionProgress("pending_assignment", 1);
         }
       } else {
         taskItem.classList.remove("completed");
@@ -2908,7 +2921,11 @@ function handleTimerCompletion(shouldChime = true) {
       subjectId: timerSelectedSubjectId || null
     });
 
-    // 6. Update banner
+    // 6. Update daily mission progress for completed focus session and 25 study minutes
+    handleDailyMissionProgress("focus_session", 1);
+    handleDailyMissionProgress("study_minutes", 25);
+
+    // 7. Update banner
     const subjObj = subjects.find(s => s.id === timerSelectedSubjectId);
     const subjName = subjObj ? (subjObj.code || subjObj.name) : "General Study";
 
@@ -3480,6 +3497,132 @@ if (typeof window !== "undefined") {
   window.recordStudyActivity = recordStudyActivity;
 }
 
+// ============================================================================
+// 12. Today's Mission Feature (Daily Study Mission System)
+// ============================================================================
+
+/**
+ * Initialize Today's Mission state from LocalStorage and render
+ */
+function initDailyMissionFeature() {
+  if (typeof StudyFlowStorage !== "undefined") {
+    dailyMission = StudyFlowStorage.loadDailyMission();
+  }
+  renderDailyMissionCard();
+}
+
+/**
+ * Render Today's Mission Featured Card (#dailyMissionCard)
+ */
+function renderDailyMissionCard() {
+  if (!dailyMission) return;
+
+  const card = document.getElementById("dailyMissionCard");
+  const titleEl = document.getElementById("missionTitle");
+  const descEl = document.getElementById("missionDescription");
+  const progressFillEl = document.getElementById("missionProgressBarFill");
+  const progressCountEl = document.getElementById("missionProgressCount");
+  const statusPillEl = document.getElementById("missionStatusPill");
+  const rewardValEl = document.getElementById("missionRewardVal");
+  const rewardIconEl = document.getElementById("missionRewardIcon");
+
+  if (titleEl) {
+    titleEl.textContent = dailyMission.title || "Daily Mission";
+  }
+
+  if (descEl) {
+    descEl.textContent = dailyMission.description || "";
+  }
+
+  const current = Math.max(0, parseInt(dailyMission.currentProgress, 10) || 0);
+  const target = Math.max(1, parseInt(dailyMission.target, 10) || 1);
+  const pct = Math.min(100, Math.round((current / target) * 100));
+
+  if (progressFillEl) {
+    progressFillEl.style.width = `${pct}%`;
+  }
+
+  if (progressCountEl) {
+    let unitLabel = dailyMission.unit || "units";
+    if (dailyMission.type === "study_minutes") {
+      unitLabel = "mins";
+    } else if (dailyMission.type === "focus_session") {
+      unitLabel = target === 1 ? "session" : "sessions";
+    } else if (dailyMission.type === "tasks" || dailyMission.type === "pending_assignment") {
+      unitLabel = target === 1 ? "task" : "tasks";
+    }
+    progressCountEl.textContent = `${current} / ${target} ${unitLabel} (${pct}%)`;
+  }
+
+  const isDone = Boolean(dailyMission.completed);
+
+  if (card) {
+    if (isDone) {
+      card.classList.add("completed");
+    } else {
+      card.classList.remove("completed");
+    }
+  }
+
+  if (statusPillEl) {
+    statusPillEl.classList.remove("in-progress", "completed");
+    if (isDone) {
+      statusPillEl.classList.add("completed");
+      statusPillEl.textContent = "✅ Completed!";
+    } else {
+      statusPillEl.classList.add("in-progress");
+      statusPillEl.textContent = "In Progress";
+    }
+  }
+
+  if (rewardValEl) {
+    rewardValEl.textContent = isDone ? "Earned!" : "+50 XP";
+  }
+
+  if (rewardIconEl) {
+    rewardIconEl.textContent = isDone ? "👑" : "⚡";
+  }
+}
+
+/**
+ * Handle progress toward Today's Mission and award +50 XP bonus upon completion
+ *
+ * @param {string} activityType - "tasks" | "focus_session" | "study_minutes" | "pending_assignment"
+ * @param {number} amount - Progress amount
+ */
+function handleDailyMissionProgress(activityType, amount = 1) {
+  if (typeof StudyFlowStorage !== "undefined") {
+    const res = StudyFlowStorage.updateDailyMissionProgress(activityType, amount);
+    if (res && res.mission) {
+      dailyMission = res.mission;
+      if (res.newlyCompleted) {
+        // Award +50 XP bonus for completing Today's Mission
+        awardXP(50, `Completed Daily Mission: ${dailyMission.title}`);
+        showXpToast(50, `🎯 Daily Mission Complete! +50 XP Bonus`, false);
+      }
+    }
+  } else if (dailyMission) {
+    // In-memory fallback
+    dailyMission.currentProgress = (dailyMission.currentProgress || 0) + amount;
+    if (dailyMission.currentProgress >= dailyMission.target && !dailyMission.completed) {
+      dailyMission.completed = true;
+      if (!dailyMission.xpAwarded) {
+        dailyMission.xpAwarded = true;
+        awardXP(50, `Completed Daily Mission: ${dailyMission.title}`);
+      }
+    }
+  }
+
+  renderDailyMissionCard();
+}
+
+// Expose globally for testing or console inspection
+if (typeof window !== "undefined") {
+  window.initDailyMissionFeature = initDailyMissionFeature;
+  window.renderDailyMissionCard = renderDailyMissionCard;
+  window.handleDailyMissionProgress = handleDailyMissionProgress;
+}
+
 // Export for Node/CommonJS test environments if available
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
@@ -3487,6 +3630,11 @@ if (typeof module !== "undefined" && module.exports) {
     updateDashboardStreakDisplay,
     recordStudyActivity,
     getStreakData: () => streakData,
-    setStreakData: (d) => { streakData = d; }
+    setStreakData: (d) => { streakData = d; },
+    initDailyMissionFeature,
+    renderDailyMissionCard,
+    handleDailyMissionProgress,
+    getDailyMission: () => dailyMission,
+    setDailyMission: (m) => { dailyMission = m; }
   };
 }

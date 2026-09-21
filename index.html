@@ -231,20 +231,35 @@
           </section>
 
           <!-- “Today's Mission” Featured Card -->
-          <section class="mission-card" aria-labelledby="missionHeading">
+          <section class="mission-card" id="dailyMissionCard" aria-labelledby="missionTitle">
             <div class="mission-card-inner">
               <div class="mission-content">
-                <span class="mission-tag">🎯 Today's Mission</span>
-                <h3 class="mission-title" id="missionHeading">Master Linear Transformations & Finish CS Lab 4</h3>
-                <p class="mission-description">
-                  Dedicate 3 focused Pomodoro sessions to Math eigenvalues and submit the Data Structures laboratory
-                  submission before 11:59 PM.
+                <div class="mission-badge-row">
+                  <span class="mission-tag" id="missionTag">🎯 Today's Mission</span>
+                  <span class="mission-xp-badge" id="missionXpBadge">⚡ +50 XP Bonus</span>
+                  <span class="mission-status-pill in-progress" id="missionStatusPill">In Progress</span>
+                </div>
+                <h3 class="mission-title" id="missionTitle">Complete 2 Coursework Tasks</h3>
+                <p class="mission-description" id="missionDescription">
+                  Check off 2 coursework study tasks from your study list today.
                 </p>
+                <div class="mission-progress-bar-wrap">
+                  <div class="mission-progress-bar-track" aria-hidden="true">
+                    <div class="mission-progress-bar-fill" id="missionProgressBarFill" style="width: 0%;"></div>
+                  </div>
+                  <div class="mission-progress-meta">
+                    <span class="mission-progress-label">Mission Progress</span>
+                    <span class="mission-progress-count" id="missionProgressCount">0 / 2 Tasks (0%)</span>
+                  </div>
+                </div>
               </div>
               <div class="mission-action-group">
-                <div class="mission-progress-pill">
-                  <div class="mission-progress-label">Mission Progress</div>
-                  <div class="mission-progress-val">60% Complete</div>
+                <div class="mission-reward-box" id="missionRewardBox">
+                  <div class="mission-reward-icon" id="missionRewardIcon">⚡</div>
+                  <div class="mission-reward-info">
+                    <div class="mission-reward-label">Daily Reward</div>
+                    <div class="mission-reward-val" id="missionRewardVal">+50 XP</div>
+                  </div>
                 </div>
               </div>
             </div>
