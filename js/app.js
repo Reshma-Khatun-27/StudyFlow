@@ -381,6 +381,7 @@ let taskFilters = {
 const XP_PER_LEVEL = 1000;
 let userLevel = 3;
 let currentXp = 820;
+let totalXp = 2820;
 let awardedTaskIds = ["task1", "task2", "task3"];
 
 // Active tracking for Study Streak System
@@ -414,6 +415,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initGamificationFeature();
   initStreakFeature();
   initDailyMissionFeature();
+  initProgressAnalyticsFeature();
 });
 
 // ============================================================================
@@ -425,12 +427,14 @@ function switchView(viewName) {
   const tasksView = document.getElementById("tasksView");
   const plannerView = document.getElementById("plannerView");
   const timerView = document.getElementById("timerView");
+  const progressView = document.getElementById("progressView");
 
   const navDashboard = document.getElementById("navDashboard");
   const navSubjects = document.getElementById("navSubjects");
   const navTasks = document.getElementById("navTasks");
   const navPlanner = document.getElementById("navPlanner");
   const navTimer = document.getElementById("navTimer");
+  const navProgress = document.getElementById("navProgress");
 
   if (!dashboardView || !subjectsView || !tasksView) return;
 
@@ -449,6 +453,10 @@ function switchView(viewName) {
     timerView.hidden = true;
     timerView.classList.remove("active");
   }
+  if (progressView) {
+    progressView.hidden = true;
+    progressView.classList.remove("active");
+  }
 
   // Deactivate all sidebar items
   if (navDashboard) navDashboard.classList.remove("active");
@@ -456,6 +464,7 @@ function switchView(viewName) {
   if (navTasks) navTasks.classList.remove("active");
   if (navPlanner) navPlanner.classList.remove("active");
   if (navTimer) navTimer.classList.remove("active");
+  if (navProgress) navProgress.classList.remove("active");
 
   if (viewName === "subjects") {
     subjectsView.hidden = false;
@@ -488,6 +497,14 @@ function switchView(viewName) {
     renderTimerLogs();
     updateTimerDisplay();
     window.scrollTo({ top: 0, behavior: "smooth" });
+  } else if (viewName === "progress") {
+    if (progressView) {
+      progressView.hidden = false;
+      progressView.classList.add("active");
+    }
+    if (navProgress) navProgress.classList.add("active");
+    renderProgressAnalytics();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   } else {
     // Default to Dashboard
     dashboardView.hidden = false;
@@ -506,6 +523,7 @@ function initNavigationSwitcher() {
   const navTasks = document.getElementById("navTasks");
   const navPlanner = document.getElementById("navPlanner");
   const navTimer = document.getElementById("navTimer");
+  const navProgress = document.getElementById("navProgress");
 
   if (navDashboard) {
     navDashboard.addEventListener("click", (e) => {
@@ -547,9 +565,17 @@ function initNavigationSwitcher() {
     });
   }
 
+  if (navProgress) {
+    navProgress.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchView("progress");
+      closeMobileSidebar();
+    });
+  }
+
   // Other inactive sidebar items
   const otherNavItems = document.querySelectorAll(
-    ".sidebar-nav .nav-item:not(#navDashboard):not(#navSubjects):not(#navTasks):not(#navPlanner):not(#navTimer)"
+    ".sidebar-nav .nav-item:not(#navDashboard):not(#navSubjects):not(#navTasks):not(#navPlanner):not(#navTimer):not(#navProgress)"
   );
   otherNavItems.forEach((item) => {
     item.addEventListener("click", (e) => {
@@ -597,6 +623,14 @@ function initNavigationSwitcher() {
     link.addEventListener("click", (e) => {
       e.preventDefault();
       switchView("timer");
+      closeMobileSidebar();
+    });
+  });
+
+  document.querySelectorAll('a[href="#progress"]').forEach(link => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchView("progress");
       closeMobileSidebar();
     });
   });
@@ -1029,6 +1063,10 @@ function renderTasks() {
       </article>
     `;
   }).join("");
+
+  if (typeof renderProgressAnalytics === "function") {
+    renderProgressAnalytics();
+  }
 }
 
 /**
@@ -1483,6 +1521,10 @@ function renderSubjects() {
       </article>
     `;
   }).join("");
+
+  if (typeof renderProgressAnalytics === "function") {
+    renderProgressAnalytics();
+  }
 }
 
 /**
@@ -2925,6 +2967,10 @@ function handleTimerCompletion(shouldChime = true) {
     handleDailyMissionProgress("focus_session", 1);
     handleDailyMissionProgress("study_minutes", 25);
 
+    if (typeof renderProgressAnalytics === "function") {
+      renderProgressAnalytics();
+    }
+
     // 7. Update banner
     const subjObj = subjects.find(s => s.id === timerSelectedSubjectId);
     const subjName = subjObj ? (subjObj.code || subjObj.name) : "General Study";
@@ -3226,6 +3272,9 @@ function awardXP(amount, reason = "Study Reward") {
 
   // Update dashboard card and stats
   updateDashboardGamificationDisplay(leveledUp);
+  if (typeof renderProgressAnalytics === "function") {
+    renderProgressAnalytics();
+  }
 
   // Audio feedback
   if (leveledUp) {
@@ -3487,6 +3536,9 @@ function recordStudyActivity(activityType = "focus_session", details = {}, custo
   }
 
   updateDashboardStreakDisplay();
+  if (typeof renderProgressAnalytics === "function") {
+    renderProgressAnalytics();
+  }
   return streakData;
 }
 
@@ -3616,11 +3668,672 @@ function handleDailyMissionProgress(activityType, amount = 1) {
   renderDailyMissionCard();
 }
 
+// ============================================================================
+// 12. Progress & Analytics Engine
+// ============================================================================
+
+/**
+ * Initialize Progress & Analytics Feature
+ */
+function initProgressAnalyticsFeature() {
+  renderProgressAnalytics();
+}
+
+/**
+ * Calculates real daily study hours for the current week (Monday to Sunday)
+ * Aggregates both scheduled study planner sessions and completed focus timer logs.
+ *
+ * @param {Array} weekDates - Array of day objects from getWeekDates()
+ * @returns {Array} List of daily analytics data objects
+ */
+function calculateDailyStudyHoursForWeek(weekDates = []) {
+  if (!Array.isArray(weekDates) || weekDates.length === 0) {
+    weekDates = typeof getWeekDates === "function" ? getWeekDates(0) : [];
+  }
+
+  return weekDates.map((day) => {
+    // 1. Study Planner sessions on this date
+    const daySessions = (Array.isArray(sessions) ? sessions : []).filter(
+      (s) => s && s.date === day.dateStr
+    );
+    const sessionMinutes = daySessions.reduce(
+      (sum, s) => sum + (parseInt(s.duration, 10) || 0),
+      0
+    );
+
+    // 2. Focus Timer logs on this date
+    const dayLogs = (Array.isArray(timerLogs) ? timerLogs : []).filter((log) => {
+      if (!log || !log.timestamp) return false;
+      const logDate = log.timestamp.split("T")[0];
+      return logDate === day.dateStr;
+    });
+    const timerMinutes = dayLogs.reduce(
+      (sum, log) => sum + (parseInt(log.durationMinutes, 10) || 25),
+      0
+    );
+
+    const totalMinutes = sessionMinutes + timerMinutes;
+    const hours = Math.round((totalMinutes / 60) * 10) / 10;
+
+    return {
+      dateStr: day.dateStr,
+      dayShort: day.dayShort,
+      dayFull: day.dayFull,
+      dayNum: day.dayNum,
+      monthShort: day.monthShort,
+      isToday: Boolean(day.isToday),
+      sessionCount: daySessions.length + dayLogs.length,
+      minutes: totalMinutes,
+      hours: hours
+    };
+  });
+}
+
+/**
+ * Main render function for Progress & Analytics page.
+ * Synchronizes all metrics with real application state and updates charts and progress bars.
+ */
+function renderProgressAnalytics() {
+  const progressView = document.getElementById("progressView");
+  if (!progressView) return;
+
+  // 1. Synchronize datasets from storage if available
+  if (typeof StudyFlowStorage !== "undefined") {
+    if (!streakData || !streakData.studyDays) {
+      streakData = StudyFlowStorage.loadStreak(streakData);
+    }
+    const gamification = StudyFlowStorage.loadGamification();
+    if (gamification) {
+      userLevel = gamification.level || userLevel;
+      currentXp = gamification.currentXp || currentXp;
+      totalXp = gamification.totalXp || totalXp;
+    }
+  }
+
+  const weekDates = typeof getWeekDates === "function" ? getWeekDates(0) : [];
+  const dailyData = calculateDailyStudyHoursForWeek(weekDates);
+
+  // --------------------------------------------------------------------------
+  // Card 1: Weekly Study Hours
+  // --------------------------------------------------------------------------
+  const weeklyGoal = 25.0;
+  const currentWeeklyHours = Math.max(0, parseFloat(totalStudyHours) || 0);
+  const weeklyPct = Math.min(100, Math.round((currentWeeklyHours / weeklyGoal) * 100));
+
+  const hoursValEl = document.getElementById("analyticsWeeklyHoursVal");
+  const hoursGoalEl = document.getElementById("analyticsWeeklyHoursGoal");
+  const hoursFillEl = document.getElementById("analyticsWeeklyHoursFill");
+  const hoursBadgeEl = document.getElementById("analyticsHoursBadge");
+  const hoursSubtextEl = document.getElementById("analyticsWeeklyHoursSubtext");
+
+  if (hoursValEl) hoursValEl.textContent = currentWeeklyHours.toFixed(1);
+  if (hoursGoalEl) hoursGoalEl.textContent = `/ ${weeklyGoal.toFixed(1)} hrs`;
+  if (hoursFillEl) hoursFillEl.style.width = `${weeklyPct}%`;
+  if (hoursBadgeEl) {
+    hoursBadgeEl.textContent = `${weeklyPct}% Goal`;
+    hoursBadgeEl.className = `metric-trend-badge ${weeklyPct >= 100 ? "positive" : "neutral"}`;
+  }
+  if (hoursSubtextEl) {
+    if (currentWeeklyHours >= weeklyGoal) {
+      hoursSubtextEl.textContent = "Weekly goal achieved! Outstanding academic dedication!";
+    } else {
+      const remaining = (weeklyGoal - currentWeeklyHours).toFixed(1);
+      hoursSubtextEl.textContent = `${remaining} hrs needed to reach your weekly study goal`;
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // Card 2: Completed Tasks
+  // --------------------------------------------------------------------------
+  const taskList = Array.isArray(tasks) ? tasks : [];
+  const totalTasks = taskList.length;
+  const completedTasks = taskList.filter((t) => t && t.completed).length;
+  const pendingTasks = totalTasks - completedTasks;
+  const taskPct = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+  const tasksCompletedValEl = document.getElementById("analyticsTasksCompletedVal");
+  const tasksTotalValEl = document.getElementById("analyticsTasksTotalVal");
+  const tasksFillEl = document.getElementById("analyticsTasksFill");
+  const tasksBadgeEl = document.getElementById("analyticsTasksBadge");
+  const tasksSubtextEl = document.getElementById("analyticsTasksSubtext");
+
+  if (tasksCompletedValEl) tasksCompletedValEl.textContent = String(completedTasks);
+  if (tasksTotalValEl) tasksTotalValEl.textContent = `/ ${totalTasks} Tasks`;
+  if (tasksFillEl) tasksFillEl.style.width = `${taskPct}%`;
+  if (tasksBadgeEl) {
+    tasksBadgeEl.textContent = `${completedTasks} of ${totalTasks} Done`;
+    tasksBadgeEl.className = `metric-trend-badge ${taskPct >= 50 ? "positive" : "neutral"}`;
+  }
+  if (tasksSubtextEl) {
+    tasksSubtextEl.textContent = `${pendingTasks} pending coursework ${pendingTasks === 1 ? "task" : "tasks"} across all courses`;
+  }
+
+  // --------------------------------------------------------------------------
+  // Card 3: Focus Sessions
+  // --------------------------------------------------------------------------
+  const logsList = Array.isArray(timerLogs) ? timerLogs : [];
+  const focusLogs = logsList.filter((log) => !log.mode || log.mode === "focus");
+  const focusCount = focusLogs.length;
+  const totalFocusMinutes = focusLogs.reduce(
+    (sum, log) => sum + (parseInt(log.durationMinutes, 10) || 25),
+    0
+  );
+  const avgSession = focusCount > 0 ? Math.round(totalFocusMinutes / focusCount) : 25;
+
+  const focusCountValEl = document.getElementById("analyticsFocusCountVal");
+  const focusTotalTimeValEl = document.getElementById("analyticsFocusTotalTimeVal");
+  const focusAvgValEl = document.getElementById("analyticsFocusAvgVal");
+  const focusBadgeEl = document.getElementById("analyticsFocusBadge");
+  const focusSubtextEl = document.getElementById("analyticsFocusSubtext");
+
+  if (focusCountValEl) focusCountValEl.textContent = String(focusCount);
+  if (focusTotalTimeValEl) {
+    if (totalFocusMinutes >= 60) {
+      focusTotalTimeValEl.textContent = `${(totalFocusMinutes / 60).toFixed(1)} hrs`;
+    } else {
+      focusTotalTimeValEl.textContent = `${totalFocusMinutes} mins`;
+    }
+  }
+  if (focusAvgValEl) focusAvgValEl.textContent = `${avgSession}m`;
+  if (focusBadgeEl) {
+    focusBadgeEl.textContent = focusCount > 0 ? `${focusCount} Logged` : "25m Blocks";
+    focusBadgeEl.className = `metric-trend-badge ${focusCount > 0 ? "positive" : "neutral"}`;
+  }
+  if (focusSubtextEl) {
+    if (focusCount > 0) {
+      focusSubtextEl.textContent = `${totalFocusMinutes} minutes of deep, undistracted study logged`;
+    } else {
+      focusSubtextEl.textContent = "Start a Pomodoro block in Focus Timer to boost focus";
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // Card 4: Total XP Earned
+  // --------------------------------------------------------------------------
+  const totalXpValEl = document.getElementById("analyticsTotalXpVal");
+  const xpLevelBadgeEl = document.getElementById("analyticsXpLevelBadge");
+  const xpFillEl = document.getElementById("analyticsXpFill");
+  const xpSubtextEl = document.getElementById("analyticsXpSubtext");
+
+  const currentLevelXp = Math.max(0, currentXp || 0);
+  const xpPct = Math.min(100, Math.round((currentLevelXp / XP_PER_LEVEL) * 100));
+  const neededXp = Math.max(0, XP_PER_LEVEL - currentLevelXp);
+
+  if (totalXpValEl) totalXpValEl.textContent = (totalXp || 0).toLocaleString();
+  if (xpLevelBadgeEl) xpLevelBadgeEl.textContent = `⚡ LEVEL ${userLevel}`;
+  if (xpFillEl) xpFillEl.style.width = `${xpPct}%`;
+  if (xpSubtextEl) {
+    xpSubtextEl.textContent = `${neededXp.toLocaleString()} XP to Level ${userLevel + 1} Scholar`;
+  }
+
+  // --------------------------------------------------------------------------
+  // Habit Streak & Consistency Hero Section
+  // --------------------------------------------------------------------------
+  const currentStreak = Math.max(0, parseInt(streakData.currentStreak, 10) || 0);
+  const longestStreak = Math.max(currentStreak, parseInt(streakData.longestStreak, 10) || 0);
+  const totalStudyDays = Math.max(0, parseInt(streakData.totalStudyDays, 10) || 0);
+
+  const currentStreakValEl = document.getElementById("analyticsCurrentStreakVal");
+  const currentStreakUnitEl = document.getElementById("analyticsCurrentStreakUnit");
+  const currentStreakHintEl = document.getElementById("analyticsCurrentStreakHint");
+  const longestStreakValEl = document.getElementById("analyticsLongestStreakVal");
+  const totalStudyDaysValEl = document.getElementById("analyticsTotalStudyDaysVal");
+  const streakHeroStatusEl = document.getElementById("analyticsStreakHeroStatus");
+
+  if (currentStreakValEl) currentStreakValEl.textContent = String(currentStreak);
+  if (currentStreakUnitEl) currentStreakUnitEl.textContent = currentStreak === 1 ? "Day" : "Days";
+  if (longestStreakValEl) longestStreakValEl.textContent = String(longestStreak);
+  if (totalStudyDaysValEl) totalStudyDaysValEl.textContent = String(totalStudyDays);
+
+  // Determine today's study state
+  const todayStr =
+    typeof StudyFlowStorage !== "undefined" &&
+    typeof StudyFlowStorage.formatISODate === "function"
+      ? StudyFlowStorage.formatISODate(new Date())
+      : new Date().toISOString().split("T")[0];
+
+  const studiedToday =
+    Array.isArray(streakData.studyDays) && streakData.studyDays.includes(todayStr);
+
+  if (streakHeroStatusEl) {
+    if (studiedToday) {
+      streakHeroStatusEl.className = "streak-hero-status-pill active";
+      streakHeroStatusEl.innerHTML = "<span>🔥 Today's Activity Recorded</span>";
+    } else if (currentStreak > 0) {
+      streakHeroStatusEl.className = "streak-hero-status-pill";
+      streakHeroStatusEl.innerHTML = "<span>⏳ Activity Pending Today</span>";
+    } else {
+      streakHeroStatusEl.className = "streak-hero-status-pill";
+      streakHeroStatusEl.innerHTML = "<span>🌱 Ready to Begin</span>";
+    }
+  }
+
+  if (currentStreakHintEl) {
+    if (studiedToday) {
+      currentStreakHintEl.textContent = "Studied Today ✅";
+    } else if (currentStreak > 0) {
+      currentStreakHintEl.textContent = "Study Today!";
+    } else {
+      currentStreakHintEl.textContent = "Start Streak!";
+    }
+  }
+
+  // 7-Day Weekly Consistency Tracker
+  renderWeeklyStreakTracker(weekDates, streakData.studyDays || []);
+
+  // --------------------------------------------------------------------------
+  // Chart 1: SVG Bar Chart for Weekly Study Hours
+  // --------------------------------------------------------------------------
+  renderWeeklyStudyHoursChart(dailyData);
+
+  // --------------------------------------------------------------------------
+  // Chart 2: Subject Progress & Mastery List
+  // --------------------------------------------------------------------------
+  renderSubjectProgressList();
+
+  // --------------------------------------------------------------------------
+  // Additional Breakdowns: Task Priority & Focus by Subject
+  // --------------------------------------------------------------------------
+  renderTaskPriorityBreakdown();
+  renderFocusSubjectBreakdown();
+}
+
+/**
+ * Render pure SVG bar chart of weekly study hours for Monday to Sunday
+ */
+function renderWeeklyStudyHoursChart(dailyData = []) {
+  const svgEl = document.getElementById("analyticsHoursSvgChart");
+  const bestDayEl = document.getElementById("analyticsBestDayVal");
+  const dailyAvgEl = document.getElementById("analyticsDailyAvgVal");
+  const totalLoggedEl = document.getElementById("analyticsTotalLoggedVal");
+  const subtitleEl = document.getElementById("analyticsChartHoursSubtitle");
+
+  if (!svgEl) return;
+
+  const hoursArr = dailyData.map((d) => d.hours);
+  const totalLogged = hoursArr.reduce((acc, h) => acc + h, 0);
+  const dailyAvg = dailyData.length > 0 ? totalLogged / dailyData.length : 0;
+
+  // Identify most active day
+  let bestDay = null;
+  let maxDayHours = -1;
+  dailyData.forEach((d) => {
+    if (d.hours > maxDayHours) {
+      maxDayHours = d.hours;
+      bestDay = d;
+    }
+  });
+
+  if (bestDayEl) {
+    bestDayEl.textContent =
+      bestDay && maxDayHours > 0 ? `${bestDay.dayFull} (${maxDayHours.toFixed(1)}h)` : "—";
+  }
+  if (dailyAvgEl) {
+    dailyAvgEl.textContent = `${dailyAvg.toFixed(1)} hrs/day`;
+  }
+  if (totalLoggedEl) {
+    totalLoggedEl.textContent = `${totalLogged.toFixed(1)} hrs`;
+  }
+  if (subtitleEl && dailyData.length > 0) {
+    subtitleEl.textContent = `${dailyData[0].monthShort} ${dailyData[0].dayNum} – ${dailyData[dailyData.length - 1].monthShort} ${dailyData[dailyData.length - 1].dayNum}`;
+  }
+
+  // Chart Geometry
+  const chartTop = 30;
+  const chartBottom = 205;
+  const chartHeight = chartBottom - chartTop;
+  const chartLeft = 55;
+  const chartRight = 620;
+  const chartWidth = chartRight - chartLeft;
+
+  const targetHours = 3.6; // Daily target for 25h week
+  const maxValRaw = Math.max(...hoursArr, targetHours);
+  const maxVal = Math.ceil(maxValRaw * 1.15) || 5;
+
+  // Y-axis gridlines & labels (0%, 25%, 50%, 75%, 100%)
+  const gridLevels = [0, 0.25, 0.5, 0.75, 1.0];
+  let gridHtml = "";
+  gridLevels.forEach((pct) => {
+    const val = (maxVal * pct).toFixed(1);
+    const y = chartBottom - chartHeight * pct;
+    gridHtml += `
+      <line x1="${chartLeft}" y1="${y}" x2="${chartRight}" y2="${y}" class="chart-grid-line" />
+      <text x="${chartLeft - 10}" y="${y + 4}" class="chart-axis-label" text-anchor="end">${parseFloat(val)}h</text>
+    `;
+  });
+
+  // Daily target dashed reference line
+  const targetY = chartBottom - chartHeight * (targetHours / maxVal);
+  const targetLineHtml = `
+    <line x1="${chartLeft}" y1="${targetY}" x2="${chartRight}" y2="${targetY}" class="chart-target-line" />
+  `;
+
+  // Daily Bars
+  const colWidth = dailyData.length > 0 ? chartWidth / dailyData.length : chartWidth;
+  const barWidth = 44;
+  let barsHtml = "";
+
+  dailyData.forEach((d, i) => {
+    const colCenter = chartLeft + i * colWidth + colWidth / 2;
+    const barX = colCenter - barWidth / 2;
+    const barH = maxVal > 0 ? (d.hours / maxVal) * chartHeight : 0;
+    const barY = chartBottom - barH;
+    const isToday = d.isToday;
+
+    const fillId = isToday ? "todayBarGrad" : "hoursBarGrad";
+
+    barsHtml += `
+      <g class="chart-bar-group" tabindex="0" role="graphics-symbol" aria-label="${d.dayFull}: ${d.hours} study hours">
+        <title>${d.dayFull}, ${d.monthShort} ${d.dayNum}: ${d.hours} hrs (${d.sessionCount} sessions)</title>
+        <!-- Background interaction hit target -->
+        <rect x="${barX - 4}" y="${chartTop}" width="${barWidth + 8}" height="${chartHeight}" fill="transparent" />
+        <!-- Rounded Data Bar -->
+        <rect class="chart-bar-rect" x="${barX}" y="${barY}" width="${barWidth}" height="${Math.max(barH, 4)}" rx="6" ry="6" fill="url(#${fillId})" ${isToday ? 'stroke="#4f46e5" stroke-width="1.5"' : ""}/>
+        <!-- Value callout text -->
+        ${d.hours > 0 ? `<text x="${colCenter}" y="${Math.max(chartTop + 14, barY - 8)}" class="chart-bar-value">${d.hours}h</text>` : ""}
+        <!-- Day label -->
+        <text x="${colCenter}" y="${chartBottom + 20}" class="chart-axis-label" text-anchor="middle" font-weight="${isToday ? "800" : "600"}" fill="${isToday ? "var(--primary-600)" : "var(--text-muted)"}">${d.dayShort}</text>
+        <text x="${colCenter}" y="${chartBottom + 35}" class="chart-axis-label" text-anchor="middle" font-size="9.5px" fill="var(--text-subtle)">${d.dayNum}</text>
+      </g>
+    `;
+  });
+
+  svgEl.innerHTML = `
+    <defs>
+      <linearGradient id="hoursBarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#818cf8" />
+        <stop offset="100%" stop-color="#4f46e5" />
+      </linearGradient>
+      <linearGradient id="todayBarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#a5b4fc" />
+        <stop offset="100%" stop-color="#4338ca" />
+      </linearGradient>
+    </defs>
+    <!-- Grid -->
+    ${gridHtml}
+    <!-- Target Line -->
+    ${targetLineHtml}
+    <!-- Bars -->
+    ${barsHtml}
+  `;
+}
+
+/**
+ * Render dynamic list of enrolled subjects with progress bars and task metrics
+ */
+function renderSubjectProgressList() {
+  const container = document.getElementById("analyticsSubjectProgressList");
+  const countBadge = document.getElementById("analyticsSubjectCountBadge");
+  const avgCurriculumPctEl = document.getElementById("analyticsAvgCurriculumPct");
+  const avgCurriculumFillEl = document.getElementById("analyticsAvgCurriculumFill");
+
+  if (!container) return;
+
+  const subjList = Array.isArray(subjects) ? subjects : [];
+
+  if (countBadge) {
+    countBadge.textContent = `${subjList.length} Enrolled ${subjList.length === 1 ? "Course" : "Courses"}`;
+  }
+
+  if (subjList.length === 0) {
+    container.innerHTML = `
+      <div class="analytics-empty-state">
+        <div class="empty-icon">📚</div>
+        <div class="empty-title">No Subjects Enrolled</div>
+        <p class="empty-desc">Add your semester courses in Subjects to start tracking curriculum progress.</p>
+      </div>
+    `;
+    if (avgCurriculumPctEl) avgCurriculumPctEl.textContent = "0%";
+    if (avgCurriculumFillEl) avgCurriculumFillEl.style.width = "0%";
+    return;
+  }
+
+  // Calculate average curriculum mastery
+  const avgProgress = Math.round(
+    subjList.reduce((acc, s) => acc + (parseFloat(s.progress) || 0), 0) / subjList.length
+  );
+  if (avgCurriculumPctEl) avgCurriculumPctEl.textContent = `${avgProgress}%`;
+  if (avgCurriculumFillEl) avgCurriculumFillEl.style.width = `${avgProgress}%`;
+
+  const colorGradients = {
+    cs: "linear-gradient(135deg, #6366f1, #4f46e5)",
+    math: "linear-gradient(135deg, #0ea5e9, #0284c7)",
+    psych: "linear-gradient(135deg, #8b5cf6, #7c3aed)",
+    physics: "linear-gradient(135deg, #f59e0b, #d97706)",
+    emerald: "linear-gradient(135deg, #10b981, #059669)",
+    rose: "linear-gradient(135deg, #f43f5e, #e11d48)"
+  };
+
+  container.innerHTML = subjList
+    .map((s) => {
+      const colorKey = s.color || "cs";
+      const fillGrad = colorGradients[colorKey] || colorGradients.cs;
+      const progress = Math.min(100, Math.max(0, parseInt(s.progress, 10) || 0));
+
+      // Calculate real tasks for this subject from task list if available
+      const subjTasks = (Array.isArray(tasks) ? tasks : []).filter((t) => t.subjectId === s.id);
+      const completedCount =
+        subjTasks.length > 0
+          ? subjTasks.filter((t) => t.completed).length
+          : parseInt(s.completedTasks, 10) || 0;
+      const totalCount =
+        subjTasks.length > 0
+          ? subjTasks.length
+          : (parseInt(s.completedTasks, 10) || 0) + (parseInt(s.pendingTasks, 10) || 0);
+
+      const hours = (parseFloat(s.studyHours) || 0).toFixed(1);
+
+      return `
+      <div class="subject-progress-item">
+        <div class="subject-item-header">
+          <div class="subject-title-row">
+            <span class="subject-badge ${colorKey}">${escapeHtml(s.code || "SUBJ")}</span>
+            <span class="subject-name-text">${escapeHtml(s.name || "Course")}</span>
+          </div>
+          <div class="subject-meta-chips">
+            <span class="subject-chip">⏱️ ${hours}h</span>
+            <span class="subject-chip">✓ ${completedCount}/${totalCount}</span>
+            <span class="subject-pct-text">${progress}%</span>
+          </div>
+        </div>
+
+        <div class="subject-progress-track" aria-hidden="true">
+          <div class="subject-progress-fill" style="width: ${progress}%; background: ${fillGrad};"></div>
+        </div>
+
+        <div class="subject-item-footer">
+          <span>${progress >= 80 ? "🔥 Strong Mastery" : progress >= 60 ? "⚡ Good Progress" : "🌱 Active Study"}</span>
+          <span>${Math.max(0, totalCount - completedCount)} tasks pending</span>
+        </div>
+      </div>
+    `;
+    })
+    .join("");
+}
+
+/**
+ * Render 7-day weekly habit consistency strip (Mon - Sun)
+ */
+function renderWeeklyStreakTracker(weekDates = [], studyDays = []) {
+  const container = document.getElementById("analyticsWeeklyStreakDays");
+  const countEl = document.getElementById("analyticsWeeklyDaysStudiedCount");
+  if (!container) return;
+
+  let activeCount = 0;
+
+  const html = weekDates
+    .map((day) => {
+      // Check if this date has recorded activity in streakData.studyDays
+      const hasStudyDay = studyDays.includes(day.dateStr);
+
+      // Also check if any task completion or timer log occurred on this day
+      const hasCompletedTask = (Array.isArray(tasks) ? tasks : []).some((t) => {
+        if (!t || !t.completed) return false;
+        const tDate = (t.dueDate || "").split("T")[0];
+        return tDate === day.dateStr;
+      });
+
+      const hasTimerSession = (Array.isArray(timerLogs) ? timerLogs : []).some((log) => {
+        if (!log || !log.timestamp) return false;
+        return log.timestamp.startsWith(day.dateStr);
+      });
+
+      const isStudied = hasStudyDay || hasTimerSession || (day.isToday && hasCompletedTask);
+      if (isStudied) activeCount++;
+
+      return `
+      <div class="streak-day-item ${isStudied ? "studied" : ""} ${day.isToday ? "today" : ""}" title="${day.dayFull}, ${day.monthShort} ${day.dayNum}: ${isStudied ? "Study activity recorded" : "No activity recorded"}">
+        <span class="day-letter">${day.dayShort[0]}</span>
+        <span class="day-num">${day.dayNum}</span>
+        <div class="day-indicator" aria-label="${day.dayFull}: ${isStudied ? "Active" : "Inactive"}">
+          ${isStudied ? "✓" : day.isToday ? "⏳" : "•"}
+        </div>
+      </div>
+    `;
+    })
+    .join("");
+
+  container.innerHTML = html;
+
+  if (countEl) {
+    countEl.textContent = `${activeCount} of 7 Days Active`;
+  }
+}
+
+/**
+ * Render task priority breakdown progress bars
+ */
+function renderTaskPriorityBreakdown() {
+  const container = document.getElementById("analyticsPriorityBars");
+  if (!container) return;
+
+  const taskList = Array.isArray(tasks) ? tasks : [];
+  if (taskList.length === 0) {
+    container.innerHTML = `
+      <div class="analytics-empty-state" style="padding: 1rem;">
+        <p class="empty-desc">No tasks available to analyze.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const priorities = [
+    { key: "high", label: "High Priority", color: "var(--rose-500)" },
+    { key: "medium", label: "Medium Priority", color: "var(--amber-500)" },
+    { key: "low", label: "Low Priority", color: "var(--sky-500)" }
+  ];
+
+  container.innerHTML = priorities
+    .map((p) => {
+      const filtered = taskList.filter((t) => (t.priority || "").toLowerCase() === p.key);
+      const total = filtered.length;
+      const completed = filtered.filter((t) => t.completed).length;
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      return `
+      <div class="breakdown-row">
+        <div class="breakdown-row-meta">
+          <div class="breakdown-label-wrap">
+            <span class="priority-tag ${p.key}">${p.label}</span>
+          </div>
+          <div class="breakdown-stat-wrap">
+            <span class="highlight">${completed}</span> / ${total} done (${pct}%)
+          </div>
+        </div>
+        <div class="breakdown-bar-track">
+          <div class="breakdown-bar-fill" style="width: ${pct}%; background: ${p.color};"></div>
+        </div>
+      </div>
+    `;
+    })
+    .join("");
+}
+
+/**
+ * Render focus time breakdown by subject
+ */
+function renderFocusSubjectBreakdown() {
+  const container = document.getElementById("analyticsFocusSubjectBars");
+  if (!container) return;
+
+  const logsList = Array.isArray(timerLogs) ? timerLogs : [];
+  const focusLogs = logsList.filter((log) => !log.mode || log.mode === "focus");
+
+  if (focusLogs.length === 0) {
+    container.innerHTML = `
+      <div class="analytics-empty-state" style="padding: 1.25rem 1rem;">
+        <div class="empty-icon" style="font-size: 1.75rem;">⏱️</div>
+        <div class="empty-title" style="font-size: 0.9rem;">No Focus Sessions Logged</div>
+        <p class="empty-desc">Complete a 25m session in Focus Timer to see your course study distribution.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const totalMinutes = focusLogs.reduce(
+    (sum, log) => sum + (parseInt(log.durationMinutes, 10) || 25),
+    0
+  );
+
+  // Group by subject
+  const subjectMap = {};
+  focusLogs.forEach((log) => {
+    const sid = log.subjectId || "general";
+    if (!subjectMap[sid]) {
+      let sName = "General Study";
+      let sColor = "var(--primary-500)";
+      if (sid !== "general" && Array.isArray(subjects)) {
+        const found = subjects.find((s) => s.id === sid);
+        if (found) {
+          sName = found.code || found.name;
+          if (found.color === "cs") sColor = "var(--primary-600)";
+          else if (found.color === "math") sColor = "var(--sky-500)";
+          else if (found.color === "psych") sColor = "var(--purple-500)";
+          else if (found.color === "physics") sColor = "var(--amber-500)";
+        }
+      }
+      subjectMap[sid] = { name: sName, minutes: 0, sessions: 0, color: sColor };
+    }
+    subjectMap[sid].minutes += parseInt(log.durationMinutes, 10) || 25;
+    subjectMap[sid].sessions++;
+  });
+
+  const subjectList = Object.values(subjectMap).sort((a, b) => b.minutes - a.minutes);
+
+  container.innerHTML = subjectList
+    .map((s) => {
+      const pct = totalMinutes > 0 ? Math.round((s.minutes / totalMinutes) * 100) : 0;
+      const hours = (s.minutes / 60).toFixed(1);
+      return `
+      <div class="breakdown-row">
+        <div class="breakdown-row-meta">
+          <div class="breakdown-label-wrap">
+            <span>${escapeHtml(s.name)}</span>
+          </div>
+          <div class="breakdown-stat-wrap">
+            <span class="highlight">${s.minutes} mins</span> (${hours}h • ${pct}%)
+          </div>
+        </div>
+        <div class="breakdown-bar-track">
+          <div class="breakdown-bar-fill" style="width: ${pct}%; background: ${s.color};"></div>
+        </div>
+      </div>
+    `;
+    })
+    .join("");
+}
+
 // Expose globally for testing or console inspection
 if (typeof window !== "undefined") {
   window.initDailyMissionFeature = initDailyMissionFeature;
   window.renderDailyMissionCard = renderDailyMissionCard;
   window.handleDailyMissionProgress = handleDailyMissionProgress;
+  window.initProgressAnalyticsFeature = initProgressAnalyticsFeature;
+  window.renderProgressAnalytics = renderProgressAnalytics;
+  window.calculateDailyStudyHoursForWeek = calculateDailyStudyHoursForWeek;
+  window.renderWeeklyStudyHoursChart = renderWeeklyStudyHoursChart;
+  window.renderSubjectProgressList = renderSubjectProgressList;
+  window.renderWeeklyStreakTracker = renderWeeklyStreakTracker;
 }
 
 // Export for Node/CommonJS test environments if available
@@ -3635,6 +4348,23 @@ if (typeof module !== "undefined" && module.exports) {
     renderDailyMissionCard,
     handleDailyMissionProgress,
     getDailyMission: () => dailyMission,
-    setDailyMission: (m) => { dailyMission = m; }
+    setDailyMission: (m) => { dailyMission = m; },
+    initProgressAnalyticsFeature,
+    renderProgressAnalytics,
+    calculateDailyStudyHoursForWeek,
+    renderWeeklyStudyHoursChart,
+    renderSubjectProgressList,
+    renderWeeklyStreakTracker,
+    getSubjects: () => subjects,
+    setSubjects: (s) => { subjects = s; },
+    getTasks: () => tasks,
+    setTasks: (t) => { tasks = t; },
+    getSessions: () => sessions,
+    setSessions: (sess) => { sessions = sess; },
+    getTimerLogs: () => timerLogs,
+    setTimerLogs: (logs) => { timerLogs = logs; },
+    getTotalStudyHours: () => totalStudyHours,
+    setTotalStudyHours: (h) => { totalStudyHours = h; }
   };
 }
+

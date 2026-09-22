@@ -1034,6 +1034,292 @@
         </div>
         <!-- End of View 5: Focus Timer Workspace -->
 
+        <!-- ====================================================================
+             View 6: Progress & Analytics Workspace
+             ==================================================================== -->
+        <div id="progressView" class="app-view" aria-label="Progress & Analytics Workspace" hidden>
+
+          <!-- Analytics Header -->
+          <div class="view-header">
+            <div class="view-header-text">
+              <div class="view-pill-wrap">
+                <span class="view-pill">
+                  <span aria-hidden="true">📊</span> Academic Performance
+                </span>
+                <span class="view-meta-text" id="analyticsDateRange">Live Productivity Tracking</span>
+              </div>
+              <h2 class="view-title">Progress & Analytics</h2>
+              <p class="view-subtitle">Comprehensive insights into your study volume, consistency streaks, subject mastery, and milestone achievements.</p>
+            </div>
+
+            <div class="view-header-actions">
+              <div class="analytics-filter-pills" role="group" aria-label="Analytics Time Horizon">
+                <span class="analytics-badge-status" id="analyticsLiveStatusBadge">
+                  <span class="live-dot" aria-hidden="true"></span> Real-time Sync
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Highlight Metrics Grid (4 Cards) -->
+          <section class="analytics-metrics-grid" aria-label="Key Performance Indicators">
+
+            <!-- Card 1: Weekly Study Hours -->
+            <article class="metric-card analytics-stat-card" id="analyticsCardHours">
+              <div class="metric-card-top">
+                <div class="metric-icon-wrap hours" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                </div>
+                <span class="metric-trend-badge positive" id="analyticsHoursBadge">74% Goal</span>
+              </div>
+              <div class="metric-title">Weekly Study Hours</div>
+              <div class="metric-value-row">
+                <span class="metric-number" id="analyticsWeeklyHoursVal">18.5</span>
+                <span class="metric-unit" id="analyticsWeeklyHoursGoal">/ 25.0 hrs</span>
+              </div>
+              <div class="metric-progress-track" aria-hidden="true">
+                <div class="metric-progress-fill indigo" id="analyticsWeeklyHoursFill" style="width: 74%;"></div>
+              </div>
+              <p class="metric-subtext" id="analyticsWeeklyHoursSubtext">6.5 hrs needed to reach your weekly study goal</p>
+            </article>
+
+            <!-- Card 2: Completed Tasks -->
+            <article class="metric-card analytics-stat-card" id="analyticsCardTasks">
+              <div class="metric-card-top">
+                <div class="metric-icon-wrap progress" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+                <span class="metric-trend-badge positive" id="analyticsTasksBadge">3 of 7 Done</span>
+              </div>
+              <div class="metric-title">Coursework Tasks</div>
+              <div class="metric-value-row">
+                <span class="metric-number" id="analyticsTasksCompletedVal">3</span>
+                <span class="metric-unit" id="analyticsTasksTotalVal">/ 7 Tasks</span>
+              </div>
+              <div class="metric-progress-track" aria-hidden="true">
+                <div class="metric-progress-fill emerald" id="analyticsTasksFill" style="width: 43%;"></div>
+              </div>
+              <p class="metric-subtext" id="analyticsTasksSubtext">4 tasks pending across all courses</p>
+            </article>
+
+            <!-- Card 3: Focus Sessions -->
+            <article class="metric-card analytics-stat-card" id="analyticsCardFocus">
+              <div class="metric-card-top">
+                <div class="metric-icon-wrap streak" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 2a10 10 0 0 1 10 10"/>
+                  </svg>
+                </div>
+                <span class="metric-trend-badge neutral" id="analyticsFocusBadge">25m Blocks</span>
+              </div>
+              <div class="metric-title">Focus Sessions</div>
+              <div class="metric-value-row">
+                <span class="metric-number" id="analyticsFocusCountVal">0</span>
+                <span class="metric-unit">Sessions</span>
+              </div>
+              <div class="streak-card-stats" style="margin-top: 0.65rem; margin-bottom: 0.5rem;">
+                <div class="streak-stat-item">
+                  <span class="streak-stat-label">Total Focused Time</span>
+                  <span class="streak-stat-value" id="analyticsFocusTotalTimeVal">0 mins</span>
+                </div>
+                <div class="streak-stat-divider" aria-hidden="true"></div>
+                <div class="streak-stat-item">
+                  <span class="streak-stat-label">Avg Session</span>
+                  <span class="streak-stat-value" id="analyticsFocusAvgVal">25m</span>
+                </div>
+              </div>
+              <p class="metric-subtext" id="analyticsFocusSubtext">Start a Pomodoro block in Focus Timer to boost focus</p>
+            </article>
+
+            <!-- Card 4: Total XP Earned -->
+            <article class="metric-card analytics-stat-card" id="analyticsCardXp">
+              <div class="metric-card-top">
+                <div class="metric-icon-wrap xp" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                  </svg>
+                </div>
+                <span class="metric-trend-badge positive" id="analyticsXpLevelBadge">⚡ LEVEL 3</span>
+              </div>
+              <div class="metric-title">Total XP Earned</div>
+              <div class="metric-value-row">
+                <span class="metric-number" id="analyticsTotalXpVal">2,820</span>
+                <span class="metric-unit">XP</span>
+              </div>
+              <div class="metric-progress-track" aria-hidden="true">
+                <div class="metric-progress-fill indigo" id="analyticsXpFill" style="width: 82%;"></div>
+              </div>
+              <p class="metric-subtext" id="analyticsXpSubtext">180 XP to Level 4 Scholar</p>
+            </article>
+
+          </section>
+
+          <!-- Habit Streak & Consistency Showcase Section -->
+          <section class="analytics-streak-hero" aria-label="Study Habit & Streak Consistency">
+            <div class="streak-hero-header">
+              <div class="streak-hero-title-group">
+                <div class="streak-hero-icon-bubble" aria-hidden="true">🔥</div>
+                <div>
+                  <h3 class="streak-hero-title">Study Habit & Consistency Tracking</h3>
+                  <p class="streak-hero-desc">Building an unbroken daily routine leads to academic excellence. Complete at least one task or focus session daily to maintain your streak.</p>
+                </div>
+              </div>
+              <div class="streak-hero-status-pill" id="analyticsStreakHeroStatus">
+                <span>🔥 Active Streak</span>
+              </div>
+            </div>
+
+            <div class="streak-hero-body">
+              <!-- Mini Key Metric Counters -->
+              <div class="streak-hero-counters">
+                <div class="streak-hero-counter-box primary">
+                  <span class="counter-label">Current Streak</span>
+                  <div class="counter-num-wrap">
+                    <span class="counter-num" id="analyticsCurrentStreakVal">0</span>
+                    <span class="counter-unit" id="analyticsCurrentStreakUnit">Days</span>
+                  </div>
+                  <span class="counter-badge" id="analyticsCurrentStreakHint">Keep it up!</span>
+                </div>
+
+                <div class="streak-hero-counter-box">
+                  <span class="counter-label">Longest Streak</span>
+                  <div class="counter-num-wrap">
+                    <span class="counter-num" id="analyticsLongestStreakVal">0</span>
+                    <span class="counter-unit">Days</span>
+                  </div>
+                  <span class="counter-badge all-time">🏆 All-time Record</span>
+                </div>
+
+                <div class="streak-hero-counter-box">
+                  <span class="counter-label">Total Study Days</span>
+                  <div class="counter-num-wrap">
+                    <span class="counter-num" id="analyticsTotalStudyDaysVal">0</span>
+                    <span class="counter-unit">Days</span>
+                  </div>
+                  <span class="counter-badge lifetime">📅 Lifetime Active</span>
+                </div>
+              </div>
+
+              <!-- 7-Day Weekly Consistency Tracker -->
+              <div class="weekly-streak-tracker-wrap">
+                <div class="tracker-header">
+                  <span class="tracker-title">This Week's Daily Consistency</span>
+                  <span class="tracker-subtitle" id="analyticsWeeklyDaysStudiedCount">0 of 7 Days Active</span>
+                </div>
+                <div class="weekly-streak-days" id="analyticsWeeklyStreakDays">
+                  <!-- Mon-Sun day pills generated dynamically -->
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Visual Charts & Analytics Grid (Weekly Hours Chart + Subject Mastery) -->
+          <section class="analytics-charts-grid" aria-label="Study Charts & Subject Progress">
+
+            <!-- Chart 1: Weekly Study Hours by Day (SVG Bar Chart) -->
+            <article class="analytics-chart-card" id="analyticsChartCardHours">
+              <div class="card-header-row">
+                <div class="card-header-left">
+                  <h3 class="card-section-title">Weekly Study Hours by Day</h3>
+                  <p class="card-section-subtitle" id="analyticsChartHoursSubtitle">Daily distribution for current week</p>
+                </div>
+                <div class="card-header-legend">
+                  <span class="legend-item"><span class="legend-color-dot" style="background: linear-gradient(135deg, var(--primary-500), var(--primary-700));"></span> Study Hours</span>
+                  <span class="legend-item"><span class="legend-color-line"></span> Daily Target (3.6h)</span>
+                </div>
+              </div>
+
+              <!-- Bar Chart SVG Container -->
+              <div class="analytics-bar-chart-container" id="analyticsBarChartContainer">
+                <svg class="analytics-svg-chart" id="analyticsHoursSvgChart" viewBox="0 0 650 260" preserveAspectRatio="none" aria-label="Weekly study hours bar chart">
+                  <!-- Rendered dynamically via JS -->
+                </svg>
+              </div>
+
+              <div class="chart-footer-stats" id="analyticsChartHoursFooter">
+                <div class="footer-stat-chip">
+                  <span class="chip-label">Most Active Day</span>
+                  <span class="chip-val" id="analyticsBestDayVal">—</span>
+                </div>
+                <div class="footer-stat-chip">
+                  <span class="chip-label">Daily Average</span>
+                  <span class="chip-val" id="analyticsDailyAvgVal">0.0 hrs/day</span>
+                </div>
+                <div class="footer-stat-chip">
+                  <span class="chip-label">Total Logged Time</span>
+                  <span class="chip-val text-primary" id="analyticsTotalLoggedVal">0.0 hrs</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Chart 2: Subject Progress & Mastery List -->
+            <article class="analytics-chart-card" id="analyticsChartCardSubjects">
+              <div class="card-header-row">
+                <div class="card-header-left">
+                  <h3 class="card-section-title">Subject Progress & Mastery</h3>
+                  <p class="card-section-subtitle">Real-time completion percentage and study allocation</p>
+                </div>
+                <span class="panel-counter-badge" id="analyticsSubjectCountBadge">4 Enrolled Courses</span>
+              </div>
+
+              <div class="subject-progress-list" id="analyticsSubjectProgressList">
+                <!-- Populated dynamically via JS -->
+              </div>
+
+              <!-- Overall Curriculum Summary Bar at bottom of card -->
+              <div class="curriculum-summary-footer" id="analyticsCurriculumSummary">
+                <div class="summary-meta-row">
+                  <span class="summary-label">Average Curriculum Mastery</span>
+                  <span class="summary-pct" id="analyticsAvgCurriculumPct">0%</span>
+                </div>
+                <div class="metric-progress-track" aria-hidden="true">
+                  <div class="metric-progress-fill indigo" id="analyticsAvgCurriculumFill" style="width: 0%;"></div>
+                </div>
+              </div>
+            </article>
+
+          </section>
+
+          <!-- Additional Breakdown Grid: Task Priority & Focus Time Distribution -->
+          <section class="analytics-breakdown-grid" aria-label="Detailed Activity Breakdowns">
+
+            <!-- Breakdown 1: Tasks by Priority -->
+            <article class="analytics-breakdown-card">
+              <div class="card-header-row">
+                <div class="card-header-left">
+                  <h4 class="card-breakdown-title">Task Completion by Priority</h4>
+                  <p class="card-section-subtitle">High, medium, and low urgency distribution</p>
+                </div>
+              </div>
+              <div class="priority-progress-bars" id="analyticsPriorityBars">
+                <!-- Rendered dynamically via JS -->
+              </div>
+            </article>
+
+            <!-- Breakdown 2: Focus Time by Subject -->
+            <article class="analytics-breakdown-card">
+              <div class="card-header-row">
+                <div class="card-header-left">
+                  <h4 class="card-breakdown-title">Focus Time by Subject</h4>
+                  <p class="card-section-subtitle">Pomodoro sessions logged per course</p>
+                </div>
+              </div>
+              <div class="focus-subject-bars" id="analyticsFocusSubjectBars">
+                <!-- Rendered dynamically via JS -->
+              </div>
+            </article>
+
+          </section>
+
+        </div>
+        <!-- End of View 6: Progress & Analytics Workspace -->
+
       </main>
 
       <!-- App Footer -->
