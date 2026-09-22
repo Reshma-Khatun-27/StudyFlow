@@ -1,5 +1,13 @@
 
-
+/**
+ * StudyFlow — Study Streak System Node Test Suite
+ * Tests streak calculation, LocalStorage persistence, and all 5 requirement scenarios:
+ * 1. First study day
+ * 2. Second consecutive day
+ * 3. Multiple sessions on one day
+ * 4. Missing day
+ * 5. Longest streak calculation
+ */
 // Mock browser window and localStorage for Node environment
 const mockStorage = {};
 global.window = {
