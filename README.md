@@ -246,6 +246,30 @@ In this stage, the full Progress Analytics workspace has been implemented:
 
 ---
 
+### Stage 12: Global Search & Deadline Alerts
+In this stage, comprehensive Global Search and smart Deadline Alerts have been implemented:
+- **Global Search Command Palette Modal (`Ctrl+K` / `⌘K`)**:
+  - **Omni-Search Engine**: Real-time querying across **Tasks**, **Subjects**, and **Study Planner Sessions**.
+  - **Multi-Field Matching**: Matches task titles, notes, priority levels, due dates, course codes, subject names, and planner notes.
+  - **Category Tabs**: Instant switching between `All`, `📝 Tasks`, `📚 Subjects`, and `📅 Sessions` with live count badges.
+  - **Search Highlighting**: Automatic `<mark class="result-highlight">` matching with case-insensitivity, regex safety, and XSS sanitization.
+  - **Keyboard Navigation**: Full arrow key traversal (`↑`/`↓`), `Enter` to select, and `Escape` to dismiss.
+  - **Instant Deep-Linking**: Selecting any search result switches to the appropriate view and smoothly scrolls/pulses the target element.
+- **Smart Deadline Alerts Hub & Visual Urgency**:
+  - **4 Distinct Deadline States**:
+    - ⚠️ **Overdue**: Tasks past their due date (`diff < 0`) with red border indicators and pulsating badges.
+    - ⏱️ **Due Today**: Tasks due on the user's current local calendar date (`diff === 0`) with amber badges.
+    - ⚡ **Due Tomorrow**: Tasks due the next calendar day (`diff === 1`) with sky-blue badges.
+    - 📅 **Upcoming**: Tasks due further in the future (`diff > 1`) with emerald badges.
+  - **Zero Push Notification Requests**: 100% visual indicator badges and notification alert hub — never prompts browser push permissions.
+  - **Local Date Accuracy**: Uses UTC midnight delta calculation to prevent timezone or daylight savings errors across month and year boundaries.
+  - **Interactive Popover & Dashboard Panel**:
+    - Topbar notification bell with animated badge and popover dropdown.
+    - Urgency filter tabs (`All`, `Overdue`, `Today`, `Tomorrow`, `Upcoming`).
+    - Direct task completion toggle checkboxes that instantly award XP, progress missions, and update badge counts in real time.
+
+---
+
 ## 🗺️ Roadmap & Next Stages
 
 - [x] **Stage 1**: Initial Project Setup & Scaffolding.
@@ -259,3 +283,5 @@ In this stage, the full Progress Analytics workspace has been implemented:
 - [x] **Stage 9**: Study Streak System.
 - [x] **Stage 10**: Today's Mission & Daily Quests.
 - [x] **Stage 11**: Progress Analytics Page & Real-Time Visualization.
+- [x] **Stage 12**: Global Search & Deadline Alerts.
+

@@ -318,6 +318,16 @@ const DEFAULT_TASKS = [
     dueDate: getRelativeDate(5), // In 5 days (Upcoming)
     completed: false,
     createdAt: new Date().toISOString()
+  },
+  {
+    id: "task-8",
+    title: "Prepare Physics Lab 3 apparatus & pre-lab questions",
+    notes: "Review safety guidelines and calculate predicted oscillation frequencies.",
+    subjectId: "subj-4",
+    priority: "medium",
+    dueDate: getRelativeDate(1), // Tomorrow (Due Tomorrow)
+    completed: false,
+    createdAt: new Date().toISOString()
   }
 ];
 
@@ -416,6 +426,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initStreakFeature();
   initDailyMissionFeature();
   initProgressAnalyticsFeature();
+  initDeadlineAlertsFeature();
+  initGlobalSearchFeature();
 });
 
 // ============================================================================
@@ -513,6 +525,9 @@ function switchView(viewName) {
     updateDashboardGamificationDisplay();
     updateDashboardStreakDisplay();
     renderDailyMissionCard();
+    if (typeof renderDeadlineAlerts === "function") {
+      renderDeadlineAlerts();
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
@@ -652,45 +667,104 @@ function closeMobileSidebar() {
 // ============================================================================
 
 /**
- * Classifies a task into one of the visual date states:
- * - Completed: completed === true
- * - Overdue: completed === false && dueDate < today
- * - Due Today: completed === false && dueDate === today
- * - Upcoming: completed === false && dueDate > today
+ * Accurately calculates task deadline urgency and classification relative to local user date:
+ * - Overdue: dueDate < today (diff < 0)
+ * - Due Today: dueDate === today (diff === 0)
+ * - Due Tomorrow: dueDate === tomorrow (diff === 1)
+ * - Upcoming: dueDate > tomorrow (diff > 1)
+ * - Completed: task.completed === true
+ *
+ * @param {Object} task - Task object with dueDate and completed properties
+ * @param {Date|string} [refDate=new Date()] - Optional reference date for local time calculation
+ * @returns {Object} Deadline classification metadata
  */
-function getTaskDateClassification(task) {
-  if (task.completed) {
+function getTaskDeadlineCategory(task, refDate = new Date()) {
+  if (!task) {
     return {
-      status: "completed",
-      label: "Completed",
-      badgeClass: "completed",
-      icon: "✓"
+      status: "unknown",
+      category: "unknown",
+      label: "Unknown",
+      badgeClass: "unknown",
+      icon: "❓",
+      urgencyRank: 99,
+      diffDays: 0
     };
   }
 
-  const todayStr = getRelativeDate(0);
-  if (task.dueDate < todayStr) {
+  if (task.completed) {
+    return {
+      status: "completed",
+      category: "completed",
+      label: "Completed",
+      badgeClass: "completed",
+      icon: "✓",
+      urgencyRank: 99,
+      diffDays: 0
+    };
+  }
+
+  const todayStr = (refDate instanceof Date) ? formatISODate(refDate) : String(refDate);
+  const taskDueDate = task.dueDate || todayStr;
+
+  let diff = 0;
+  if (typeof StudyFlowStorage !== "undefined" && typeof StudyFlowStorage.getDaysBetween === "function") {
+    diff = StudyFlowStorage.getDaysBetween(todayStr, taskDueDate);
+  } else {
+    const tParts = todayStr.split("-").map(Number);
+    const dParts = taskDueDate.split("-").map(Number);
+    const d1 = Date.UTC(tParts[0], tParts[1] - 1, tParts[2]);
+    const d2 = Date.UTC(dParts[0], dParts[1] - 1, dParts[2]);
+    diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+  }
+
+  if (diff < 0) {
     return {
       status: "overdue",
+      category: "overdue",
       label: "Overdue",
       badgeClass: "overdue",
-      icon: "⚠️"
+      icon: "⚠️",
+      urgencyRank: 1,
+      diffDays: diff
     };
-  } else if (task.dueDate === todayStr) {
+  } else if (diff === 0) {
     return {
       status: "due_today",
+      category: "due_today",
       label: "Due Today",
       badgeClass: "due-today",
-      icon: "⏱️"
+      icon: "⏱️",
+      urgencyRank: 2,
+      diffDays: diff
+    };
+  } else if (diff === 1) {
+    return {
+      status: "due_tomorrow",
+      category: "due_tomorrow",
+      label: "Due Tomorrow",
+      badgeClass: "due-tomorrow",
+      icon: "⚡",
+      urgencyRank: 3,
+      diffDays: diff
     };
   } else {
     return {
       status: "upcoming",
+      category: "upcoming",
       label: "Upcoming",
       badgeClass: "upcoming",
-      icon: "📅"
+      icon: "📅",
+      urgencyRank: 4,
+      diffDays: diff
     };
   }
+}
+
+/**
+ * Backward-compatible helper for task classification
+ */
+function getTaskDateClassification(task) {
+  return getTaskDeadlineCategory(task);
 }
 
 /**
@@ -937,7 +1011,8 @@ function renderTasks() {
     if (taskFilters.status === "completed" && !task.completed) return false;
     if (taskFilters.status === "due_today" && classification.status !== "due_today") return false;
     if (taskFilters.status === "overdue" && classification.status !== "overdue") return false;
-    if (taskFilters.status === "upcoming" && classification.status !== "upcoming") return false;
+    if (taskFilters.status === "upcoming" && (classification.status !== "upcoming" && classification.status !== "due_tomorrow")) return false;
+    if (taskFilters.status === "due_tomorrow" && classification.status !== "due_tomorrow") return false;
 
     // Search query filter
     if (taskFilters.search) {
@@ -1066,6 +1141,10 @@ function renderTasks() {
 
   if (typeof renderProgressAnalytics === "function") {
     renderProgressAnalytics();
+  }
+
+  if (typeof renderDeadlineAlerts === "function") {
+    renderDeadlineAlerts();
   }
 }
 
@@ -4323,6 +4402,840 @@ function renderFocusSubjectBreakdown() {
     .join("");
 }
 
+// ============================================================================
+// Stage 12: Global Search & Deadline Alerts Implementation
+// ============================================================================
+
+let currentDeadlinePopoverFilter = "all";
+let currentDashboardDeadlinesFilter = "all";
+let currentGlobalSearchCategory = "all";
+let currentSelectedSearchResultIndex = -1;
+
+/**
+ * Initializes the Deadline Alerts system (Bell, Popover, and Dashboard Panel)
+ */
+function initDeadlineAlertsFeature() {
+  renderDeadlineAlerts();
+
+  const bellBtn = document.getElementById("deadlineAlertsBellBtn");
+  const mobileAlertsBtn = document.getElementById("mobileAlertsBtn");
+  const popover = document.getElementById("deadlineAlertsPopover");
+  const popoverTabs = document.getElementById("alertsFilterTabs");
+  const dashFilters = document.getElementById("dashboardDeadlinesFilters");
+  const popoverList = document.getElementById("deadlineAlertsList");
+  const dashList = document.getElementById("dashboardDeadlinesList");
+  const viewAllLink = document.getElementById("alertsViewAllTasksLink");
+
+  // Toggle popover on desktop bell click
+  if (bellBtn && popover) {
+    bellBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isExpanded = bellBtn.getAttribute("aria-expanded") === "true";
+      toggleDeadlinePopover(!isExpanded);
+    });
+  }
+
+  // Toggle popover on mobile bell click
+  if (mobileAlertsBtn && popover) {
+    mobileAlertsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isExpanded = popover.style.display !== "none";
+      toggleDeadlinePopover(!isExpanded);
+    });
+  }
+
+  // Popover filter tabs
+  if (popoverTabs) {
+    popoverTabs.addEventListener("click", (e) => {
+      const tab = e.target.closest(".alerts-filter-tab");
+      if (!tab) return;
+      currentDeadlinePopoverFilter = tab.getAttribute("data-filter") || "all";
+      popoverTabs.querySelectorAll(".alerts-filter-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      renderDeadlineAlerts(currentDeadlinePopoverFilter, currentDashboardDeadlinesFilter);
+    });
+  }
+
+  // Dashboard filter tabs
+  if (dashFilters) {
+    dashFilters.addEventListener("click", (e) => {
+      const pill = e.target.closest(".deadlines-filter-pill");
+      if (!pill) return;
+      currentDashboardDeadlinesFilter = pill.getAttribute("data-filter") || "all";
+      dashFilters.querySelectorAll(".deadlines-filter-pill").forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      renderDeadlineAlerts(currentDeadlinePopoverFilter, currentDashboardDeadlinesFilter);
+    });
+  }
+
+  // Delegate task clicks & checkboxes in popover
+  if (popoverList) {
+    popoverList.addEventListener("click", (e) => {
+      const chk = e.target.closest(".alert-task-checkbox");
+      if (chk) {
+        const taskId = chk.getAttribute("data-id");
+        if (taskId) {
+          handleToggleTaskComplete(taskId);
+        }
+        return;
+      }
+
+      const navTitle = e.target.closest("[data-nav-task]");
+      if (navTitle) {
+        const taskId = navTitle.getAttribute("data-nav-task");
+        toggleDeadlinePopover(false);
+        navigateToTaskItem(taskId);
+      }
+    });
+  }
+
+  // Delegate task clicks & checkboxes in dashboard deadlines panel
+  if (dashList) {
+    dashList.addEventListener("click", (e) => {
+      const chk = e.target.closest(".deadline-task-checkbox, .task-checkbox");
+      if (chk) {
+        const taskId = chk.getAttribute("data-id");
+        if (taskId) {
+          handleToggleTaskComplete(taskId);
+        }
+        return;
+      }
+
+      const navItem = e.target.closest("[data-nav-task]");
+      if (navItem) {
+        const taskId = navItem.getAttribute("data-nav-task");
+        navigateToTaskItem(taskId);
+      }
+    });
+  }
+
+  // View all tasks link in popover footer
+  if (viewAllLink) {
+    viewAllLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      toggleDeadlinePopover(false);
+      switchView("tasks");
+    });
+  }
+
+  // Close popover when clicking outside
+  document.addEventListener("click", (e) => {
+    if (popover && popover.style.display !== "none") {
+      if (!popover.contains(e.target) && (!bellBtn || !bellBtn.contains(e.target)) && (!mobileAlertsBtn || !mobileAlertsBtn.contains(e.target))) {
+        toggleDeadlinePopover(false);
+      }
+    }
+  });
+
+  // Escape key closes popover
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (popover && popover.style.display !== "none") {
+        toggleDeadlinePopover(false);
+      }
+    }
+  });
+}
+
+function toggleDeadlinePopover(show) {
+  const popover = document.getElementById("deadlineAlertsPopover");
+  const bellBtn = document.getElementById("deadlineAlertsBellBtn");
+  if (!popover) return;
+
+  if (show) {
+    popover.style.display = "block";
+    if (bellBtn) bellBtn.setAttribute("aria-expanded", "true");
+    renderDeadlineAlerts(currentDeadlinePopoverFilter, currentDashboardDeadlinesFilter);
+  } else {
+    popover.style.display = "none";
+    if (bellBtn) bellBtn.setAttribute("aria-expanded", "false");
+  }
+}
+
+/**
+ * Navigate to a specific task in Tasks view and highlight it
+ */
+function navigateToTaskItem(taskId) {
+  if (!taskId) return;
+  switchView("tasks");
+  setTimeout(() => {
+    const item = document.querySelector(`.task-manager-item[data-id="${taskId}"]`);
+    if (item) {
+      item.scrollIntoView({ behavior: "smooth", block: "center" });
+      item.classList.add("highlight-pulse");
+      setTimeout(() => item.classList.remove("highlight-pulse"), 2500);
+    }
+  }, 100);
+}
+
+/**
+ * Render Deadline Alerts in Topbar Bell, Popover, and Dashboard Panel
+ */
+function renderDeadlineAlerts(popoverFilter = currentDeadlinePopoverFilter, dashFilter = currentDashboardDeadlinesFilter) {
+  currentDeadlinePopoverFilter = popoverFilter;
+  currentDashboardDeadlinesFilter = dashFilter;
+
+  const bellCountBadge = document.getElementById("deadlineAlertsCountBadge");
+  const mobileCountBadge = document.getElementById("mobileAlertsCountBadge");
+  const bellBtn = document.getElementById("deadlineAlertsBellBtn");
+  const mobileBellBtn = document.getElementById("mobileAlertsBtn");
+  const popoverSummaryBadge = document.getElementById("deadlineAlertsSummaryBadge");
+  const popoverList = document.getElementById("deadlineAlertsList");
+
+  // Tab count elements in Popover
+  const tabCountOverdue = document.getElementById("tabCountOverdue");
+  const tabCountToday = document.getElementById("tabCountToday");
+  const tabCountTomorrow = document.getElementById("tabCountTomorrow");
+  const tabCountUpcoming = document.getElementById("tabCountUpcoming");
+
+  // Dashboard deadlines panel elements
+  const dashBadge = document.getElementById("dashboardDeadlinesBadge");
+  const dashCountOverdue = document.getElementById("dashCountOverdue");
+  const dashCountToday = document.getElementById("dashCountToday");
+  const dashCountTomorrow = document.getElementById("dashCountTomorrow");
+  const dashCountUpcoming = document.getElementById("dashCountUpcoming");
+  const dashList = document.getElementById("dashboardDeadlinesList");
+
+  // Filter only uncompleted tasks
+  const activeTasks = (tasks || []).filter(t => !t.completed);
+
+  // Group and count
+  const overdueTasks = [];
+  const todayTasks = [];
+  const tomorrowTasks = [];
+  const upcomingTasks = [];
+
+  activeTasks.forEach((task) => {
+    const deadline = getTaskDeadlineCategory(task);
+    if (deadline.status === "overdue") overdueTasks.push({ task, deadline });
+    else if (deadline.status === "due_today") todayTasks.push({ task, deadline });
+    else if (deadline.status === "due_tomorrow") tomorrowTasks.push({ task, deadline });
+    else upcomingTasks.push({ task, deadline });
+  });
+
+  const totalActive = activeTasks.length;
+  const overdueLen = overdueTasks.length;
+  const todayLen = todayTasks.length;
+  const tomorrowLen = tomorrowTasks.length;
+  const upcomingLen = upcomingTasks.length;
+
+  // 1. Update Bell Badges and visual urgency indicators
+  if (bellCountBadge) bellCountBadge.textContent = totalActive;
+  if (mobileCountBadge) mobileCountBadge.textContent = totalActive;
+
+  if (bellBtn) {
+    bellBtn.classList.remove("has-overdue", "has-due-today", "has-alerts");
+    if (overdueLen > 0) {
+      bellBtn.classList.add("has-overdue", "has-alerts");
+    } else if (todayLen > 0) {
+      bellBtn.classList.add("has-due-today", "has-alerts");
+    } else if (totalActive > 0) {
+      bellBtn.classList.add("has-alerts");
+    }
+  }
+
+  if (mobileBellBtn) {
+    mobileBellBtn.classList.remove("has-overdue", "has-due-today", "has-alerts");
+    if (overdueLen > 0) mobileBellBtn.classList.add("has-overdue", "has-alerts");
+    else if (todayLen > 0) mobileBellBtn.classList.add("has-due-today", "has-alerts");
+  }
+
+  if (bellCountBadge) {
+    bellCountBadge.classList.toggle("has-overdue", overdueLen > 0);
+    bellCountBadge.classList.toggle("has-due-today", overdueLen === 0 && todayLen > 0);
+  }
+  if (mobileCountBadge) {
+    mobileCountBadge.classList.toggle("has-overdue", overdueLen > 0);
+    mobileCountBadge.classList.toggle("has-due-today", overdueLen === 0 && todayLen > 0);
+  }
+
+  // 2. Update Popover counts
+  if (popoverSummaryBadge) {
+    popoverSummaryBadge.textContent = `${totalActive} Active`;
+    if (overdueLen > 0) {
+      popoverSummaryBadge.classList.add("urgent");
+    } else {
+      popoverSummaryBadge.classList.remove("urgent");
+    }
+  }
+
+  if (tabCountOverdue) tabCountOverdue.textContent = overdueLen;
+  if (tabCountToday) tabCountToday.textContent = todayLen;
+  if (tabCountTomorrow) tabCountTomorrow.textContent = tomorrowLen;
+  if (tabCountUpcoming) tabCountUpcoming.textContent = upcomingLen;
+
+  // 3. Update Dashboard Deadlines Panel Counts
+  if (dashBadge) dashBadge.textContent = `${totalActive} Deadlines`;
+  if (dashCountOverdue) dashCountOverdue.textContent = overdueLen;
+  if (dashCountToday) dashCountToday.textContent = todayLen;
+  if (dashCountTomorrow) dashCountTomorrow.textContent = tomorrowLen;
+  if (dashCountUpcoming) dashCountUpcoming.textContent = upcomingLen;
+
+  // 4. Sorted task list for rendering (Urgency: Overdue -> Today -> Tomorrow -> Upcoming)
+  const allCategorizedTasks = [
+    ...overdueTasks,
+    ...todayTasks,
+    ...tomorrowTasks,
+    ...upcomingTasks
+  ];
+
+  const filterList = (category) => {
+    if (category === "overdue") return overdueTasks;
+    if (category === "due_today") return todayTasks;
+    if (category === "due_tomorrow") return tomorrowTasks;
+    if (category === "upcoming") return upcomingTasks;
+    return allCategorizedTasks;
+  };
+
+  // 5. Render Popover List
+  if (popoverList) {
+    const popoverTasksToRender = filterList(popoverFilter);
+    if (popoverTasksToRender.length === 0) {
+      popoverList.innerHTML = `
+        <div class="search-empty-state">
+          <div class="search-empty-icon">🎉</div>
+          <div class="search-empty-title">All caught up!</div>
+          <div class="search-empty-desc">No active deadlines matching this filter.</div>
+        </div>
+      `;
+    } else {
+      popoverList.innerHTML = popoverTasksToRender.map(({ task, deadline }) => {
+        const subj = subjects.find(s => s.id === task.subjectId) || { code: "ACAD", color: "cs" };
+        const safeId = escapeHtml(task.id);
+        const safeTitle = escapeHtml(task.title);
+        const priority = task.priority || "medium";
+        const priorityLabel = priority.charAt(0).toUpperCase() + priority.slice(1);
+
+        return `
+          <div class="alert-task-item ${deadline.badgeClass}" data-task-id="${safeId}">
+            <div class="alert-task-left">
+              <input type="checkbox" 
+                     class="alert-task-checkbox" 
+                     data-id="${safeId}" 
+                     aria-label="Mark task ${safeTitle} as completed">
+              <div class="alert-task-info">
+                <span class="alert-task-title" data-nav-task="${safeId}" title="${safeTitle}" role="button" tabindex="0">${safeTitle}</span>
+                <div class="alert-task-meta">
+                  <span class="subject-badge ${escapeHtml(subj.color)}">${escapeHtml(subj.code)}</span>
+                  <span class="priority-badge ${escapeHtml(priority)}">${escapeHtml(priorityLabel)}</span>
+                  <span>• Due ${formatDueDate(task.dueDate)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="alert-task-right">
+              <span class="status-badge ${deadline.badgeClass}">
+                <span aria-hidden="true">${deadline.icon}</span> ${deadline.label}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+  }
+
+  // 6. Render Dashboard Deadlines Panel List
+  if (dashList) {
+    const dashTasksToRender = filterList(dashFilter);
+    if (dashTasksToRender.length === 0) {
+      dashList.innerHTML = `
+        <div class="search-empty-state" style="padding: 2.5rem 1rem;">
+          <div class="search-empty-icon">🎉</div>
+          <div class="search-empty-title">No deadlines found</div>
+          <div class="search-empty-desc">Great job! There are no tasks matching your selected deadline filter.</div>
+        </div>
+      `;
+    } else {
+      dashList.innerHTML = dashTasksToRender.map(({ task, deadline }) => {
+        const subj = subjects.find(s => s.id === task.subjectId) || { code: "ACAD", color: "cs" };
+        const safeId = escapeHtml(task.id);
+        const safeTitle = escapeHtml(task.title);
+        const priority = task.priority || "medium";
+        const priorityLabel = priority.charAt(0).toUpperCase() + priority.slice(1);
+
+        return `
+          <div class="deadline-item alert-task-item ${deadline.badgeClass}" data-task-id="${safeId}">
+            <div class="alert-task-left">
+              <input type="checkbox" 
+                     class="task-checkbox deadline-task-checkbox" 
+                     data-id="${safeId}" 
+                     aria-label="Mark task ${safeTitle} as completed">
+              <div class="alert-task-info">
+                <span class="alert-task-title" data-nav-task="${safeId}" title="${safeTitle}" role="button" tabindex="0">${safeTitle}</span>
+                <div class="alert-task-meta">
+                  <span class="subject-badge ${escapeHtml(subj.color)}">${escapeHtml(subj.code)}</span>
+                  <span class="priority-badge ${escapeHtml(priority)}">${escapeHtml(priorityLabel)}</span>
+                  <span>• Due ${formatDueDate(task.dueDate)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="alert-task-right">
+              <span class="status-badge ${deadline.badgeClass}">
+                <span aria-hidden="true">${deadline.icon}</span> ${deadline.label}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+  }
+}
+
+/**
+ * Initializes the Global Search Engine and Command Palette Modal
+ */
+function initGlobalSearchFeature() {
+  const openTriggerBtn = document.getElementById("openGlobalSearchBtn");
+  const mobileSearchBtn = document.getElementById("mobileSearchBtn");
+  const closeBtn = document.getElementById("closeGlobalSearchModalBtn");
+  const backdrop = document.getElementById("globalSearchModalBackdrop");
+  const input = document.getElementById("globalSearchInput");
+  const clearBtn = document.getElementById("clearGlobalSearchBtn");
+  const filtersBar = document.getElementById("globalSearchFilterPills");
+  const resultsContainer = document.getElementById("globalSearchResults");
+
+  // Open modal triggers
+  if (openTriggerBtn) {
+    openTriggerBtn.addEventListener("click", () => openGlobalSearchModal());
+  }
+  if (mobileSearchBtn) {
+    mobileSearchBtn.addEventListener("click", () => openGlobalSearchModal());
+  }
+
+  // Close modal button & backdrop
+  if (closeBtn) {
+    closeBtn.addEventListener("click", () => closeGlobalSearchModal());
+  }
+  if (backdrop) {
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) {
+        closeGlobalSearchModal();
+      }
+    });
+  }
+
+  // Clear search input button
+  if (clearBtn && input) {
+    clearBtn.addEventListener("click", () => {
+      input.value = "";
+      input.focus();
+      triggerGlobalSearch();
+    });
+  }
+
+  // Search input typing handler
+  if (input) {
+    input.addEventListener("input", () => {
+      currentSelectedSearchResultIndex = -1;
+      triggerGlobalSearch();
+    });
+
+    // Keyboard navigation inside input
+    input.addEventListener("keydown", (e) => {
+      const resultItems = resultsContainer ? resultsContainer.querySelectorAll(".search-result-item") : [];
+      if (resultItems.length === 0) return;
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        currentSelectedSearchResultIndex = (currentSelectedSearchResultIndex + 1) % resultItems.length;
+        updateSelectedSearchResult(resultItems);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        currentSelectedSearchResultIndex = (currentSelectedSearchResultIndex - 1 + resultItems.length) % resultItems.length;
+        updateSelectedSearchResult(resultItems);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (currentSelectedSearchResultIndex >= 0 && currentSelectedSearchResultIndex < resultItems.length) {
+          resultItems[currentSelectedSearchResultIndex].click();
+        } else if (resultItems.length > 0) {
+          resultItems[0].click();
+        }
+      }
+    });
+  }
+
+  // Category filter tabs
+  if (filtersBar) {
+    filtersBar.addEventListener("click", (e) => {
+      const pill = e.target.closest(".search-filter-pill");
+      if (!pill) return;
+      currentGlobalSearchCategory = pill.getAttribute("data-category") || "all";
+      filtersBar.querySelectorAll(".search-filter-pill").forEach(p => {
+        p.classList.remove("active");
+        p.setAttribute("aria-selected", "false");
+      });
+      pill.classList.add("active");
+      pill.setAttribute("aria-selected", "true");
+      triggerGlobalSearch();
+    });
+  }
+
+  // Click on search result item
+  if (resultsContainer) {
+    resultsContainer.addEventListener("click", (e) => {
+      const item = e.target.closest(".search-result-item");
+      if (!item) return;
+
+      const type = item.getAttribute("data-type");
+      const id = item.getAttribute("data-id");
+
+      closeGlobalSearchModal();
+
+      if (type === "task") {
+        navigateToTaskItem(id);
+      } else if (type === "subject") {
+        navigateToSubjectItem(id);
+      } else if (type === "session") {
+        navigateToSessionItem(id);
+      }
+    });
+  }
+
+  // Global Ctrl+K / Cmd+K and Escape shortcuts
+  document.addEventListener("keydown", (e) => {
+    // Ctrl+K or Cmd+K
+    if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
+      e.preventDefault();
+      const backdropEl = document.getElementById("globalSearchModalBackdrop");
+      if (backdropEl && backdropEl.classList.contains("active")) {
+        closeGlobalSearchModal();
+      } else {
+        openGlobalSearchModal();
+      }
+    } else if (e.key === "Escape") {
+      const backdropEl = document.getElementById("globalSearchModalBackdrop");
+      if (backdropEl && backdropEl.classList.contains("active")) {
+        closeGlobalSearchModal();
+      }
+    }
+  });
+}
+
+function updateSelectedSearchResult(resultItems) {
+  resultItems.forEach((item, idx) => {
+    if (idx === currentSelectedSearchResultIndex) {
+      item.classList.add("selected");
+      item.scrollIntoView({ block: "nearest" });
+    } else {
+      item.classList.remove("selected");
+    }
+  });
+}
+
+function triggerGlobalSearch() {
+  const input = document.getElementById("globalSearchInput");
+  const query = input ? input.value : "";
+  const results = performGlobalSearch(query, currentGlobalSearchCategory);
+  renderGlobalSearchResults(results, query, currentGlobalSearchCategory);
+}
+
+function openGlobalSearchModal() {
+  const backdrop = document.getElementById("globalSearchModalBackdrop");
+  const input = document.getElementById("globalSearchInput");
+  if (!backdrop) return;
+
+  backdrop.classList.add("active");
+  backdrop.setAttribute("aria-hidden", "false");
+
+  currentGlobalSearchCategory = "all";
+  currentSelectedSearchResultIndex = -1;
+
+  const filtersBar = document.getElementById("globalSearchFilterPills");
+  if (filtersBar) {
+    filtersBar.querySelectorAll(".search-filter-pill").forEach(p => {
+      const isAll = p.getAttribute("data-category") === "all";
+      p.classList.toggle("active", isAll);
+      p.setAttribute("aria-selected", isAll ? "true" : "false");
+    });
+  }
+
+  if (input) {
+    input.value = "";
+    setTimeout(() => input.focus(), 60);
+  }
+
+  triggerGlobalSearch();
+}
+
+function closeGlobalSearchModal() {
+  const backdrop = document.getElementById("globalSearchModalBackdrop");
+  if (!backdrop) return;
+  backdrop.classList.remove("active");
+  backdrop.setAttribute("aria-hidden", "true");
+}
+
+function navigateToSubjectItem(subjectId) {
+  if (!subjectId) return;
+  switchView("subjects");
+  setTimeout(() => {
+    const card = document.querySelector(`.subject-card[data-id="${subjectId}"]`);
+    if (card) {
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.classList.add("highlight-pulse");
+      setTimeout(() => card.classList.remove("highlight-pulse"), 2500);
+    }
+  }, 100);
+}
+
+function navigateToSessionItem(sessionId) {
+  if (!sessionId) return;
+  switchView("planner");
+  setTimeout(() => {
+    const sessEl = document.querySelector(`.calendar-session-item[data-id="${sessionId}"], .session-list-item[data-id="${sessionId}"]`);
+    if (sessEl) {
+      sessEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      sessEl.classList.add("highlight-pulse");
+      setTimeout(() => sessEl.classList.remove("highlight-pulse"), 2500);
+    }
+  }, 100);
+}
+
+/**
+ * Searches across Tasks, Subjects, and Study Planner Sessions dynamically.
+ */
+function performGlobalSearch(query = "", category = "all") {
+  const cleanQuery = (query || "").trim().toLowerCase();
+
+  if (!cleanQuery) {
+    return {
+      query: "",
+      category,
+      tasks: [],
+      subjects: [],
+      sessions: [],
+      counts: {
+        all: 0,
+        tasks: 0,
+        subjects: 0,
+        sessions: 0
+      }
+    };
+  }
+
+  // 1. Search Tasks (title, notes, priority, dueDate, subject name & code)
+  const matchedTasks = (tasks || []).filter((task) => {
+    const titleMatch = (task.title || "").toLowerCase().includes(cleanQuery);
+    const notesMatch = (task.notes || "").toLowerCase().includes(cleanQuery);
+    const priorityMatch = (task.priority || "").toLowerCase().includes(cleanQuery);
+    const dueDateMatch = (task.dueDate || "").toLowerCase().includes(cleanQuery);
+
+    const subj = (subjects || []).find(s => s.id === task.subjectId);
+    const subjNameMatch = subj ? (subj.name || "").toLowerCase().includes(cleanQuery) : false;
+    const subjCodeMatch = subj ? (subj.code || "").toLowerCase().includes(cleanQuery) : false;
+
+    return titleMatch || notesMatch || priorityMatch || dueDateMatch || subjNameMatch || subjCodeMatch;
+  });
+
+  // 2. Search Subjects (name, code, description)
+  const matchedSubjects = (subjects || []).filter((subj) => {
+    const nameMatch = (subj.name || "").toLowerCase().includes(cleanQuery);
+    const codeMatch = (subj.code || "").toLowerCase().includes(cleanQuery);
+    const descMatch = (subj.description || "").toLowerCase().includes(cleanQuery);
+    return nameMatch || codeMatch || descMatch;
+  });
+
+  // 3. Search Planner Sessions (title, notes, date, startTime, subject name & code)
+  const matchedSessions = (sessions || []).filter((sess) => {
+    const titleMatch = (sess.title || "").toLowerCase().includes(cleanQuery);
+    const notesMatch = (sess.notes || "").toLowerCase().includes(cleanQuery);
+    const dateMatch = (sess.date || "").toLowerCase().includes(cleanQuery);
+    const timeMatch = (sess.startTime || "").toLowerCase().includes(cleanQuery);
+
+    const subj = (subjects || []).find(s => s.id === sess.subjectId);
+    const subjNameMatch = subj ? (subj.name || "").toLowerCase().includes(cleanQuery) : false;
+    const subjCodeMatch = subj ? (subj.code || "").toLowerCase().includes(cleanQuery) : false;
+
+    return titleMatch || notesMatch || dateMatch || timeMatch || subjNameMatch || subjCodeMatch;
+  });
+
+  const counts = {
+    all: matchedTasks.length + matchedSubjects.length + matchedSessions.length,
+    tasks: matchedTasks.length,
+    subjects: matchedSubjects.length,
+    sessions: matchedSessions.length
+  };
+
+  return {
+    query: cleanQuery,
+    category,
+    tasks: matchedTasks,
+    subjects: matchedSubjects,
+    sessions: matchedSessions,
+    counts
+  };
+}
+
+/**
+ * Escapes regex special characters and highlights matching terms in a string
+ */
+function highlightSearchMatch(text, query) {
+  if (!text) return "";
+  const safeText = escapeHtml(String(text));
+  if (!query) return safeText;
+
+  const cleanQuery = query.trim();
+  if (!cleanQuery) return safeText;
+
+  const escapedQuery = cleanQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(`(${escapedQuery})`, "gi");
+  return safeText.replace(regex, '<mark class="result-highlight">$1</mark>');
+}
+
+/**
+ * Render dynamic search results to the DOM
+ */
+function renderGlobalSearchResults(results, query, category = "all") {
+  const container = document.getElementById("globalSearchResults");
+  const countAll = document.getElementById("searchFilterCountAll");
+  const countTasks = document.getElementById("searchFilterCountTasks");
+  const countSubjects = document.getElementById("searchFilterCountSubjects");
+  const countSessions = document.getElementById("searchFilterCountSessions");
+  const summaryNote = document.getElementById("searchResultsSummary");
+  const clearBtn = document.getElementById("clearGlobalSearchBtn");
+
+  if (clearBtn) {
+    clearBtn.style.display = query ? "flex" : "none";
+  }
+
+  // Update counts
+  if (countAll) countAll.textContent = results.counts.all;
+  if (countTasks) countTasks.textContent = results.counts.tasks;
+  if (countSubjects) countSubjects.textContent = results.counts.subjects;
+  if (countSessions) countSessions.textContent = results.counts.sessions;
+
+  if (!container) return;
+
+  const trimmed = (query || "").trim();
+  if (!trimmed) {
+    if (summaryNote) summaryNote.textContent = "Type to search across StudyFlow";
+    container.innerHTML = `
+      <div class="search-empty-state">
+        <div class="search-empty-icon">🔍</div>
+        <div class="search-empty-title">Search StudyFlow</div>
+        <div class="search-empty-desc">Quickly find coursework tasks, enrolled subjects, and study planner sessions.</div>
+      </div>
+    `;
+    return;
+  }
+
+  const categoryCount = (category === "all") ? results.counts.all : (results.counts[category] || 0);
+
+  if (summaryNote) {
+    const scopeLabel = category === "all" ? "across all categories" : `in ${category}`;
+    summaryNote.textContent = categoryCount === 1
+      ? `Found 1 result ${scopeLabel}`
+      : `Found ${categoryCount} results ${scopeLabel}`;
+  }
+
+  if (categoryCount === 0) {
+    container.innerHTML = `
+      <div class="search-empty-state">
+        <div class="search-empty-icon">🔎</div>
+        <div class="search-empty-title">No matching results</div>
+        <div class="search-empty-desc">We couldn't find anything matching "${escapeHtml(trimmed)}" in ${category === "all" ? "StudyFlow" : category}. Try a different search term.</div>
+      </div>
+    `;
+    return;
+  }
+
+  let html = "";
+
+  // 1. Tasks Section
+  if ((category === "all" || category === "tasks") && results.tasks.length > 0) {
+    html += `<div class="search-group-header">Tasks (${results.tasks.length})</div>`;
+    html += results.tasks.map((task) => {
+      const subj = (subjects || []).find(s => s.id === task.subjectId) || { code: "ACAD", color: "cs" };
+      const deadline = getTaskDeadlineCategory(task);
+      const highlightedTitle = highlightSearchMatch(task.title, trimmed);
+      const highlightedNotes = task.notes ? highlightSearchMatch(task.notes, trimmed) : "";
+      const statusIcon = task.completed ? "✓" : deadline.icon;
+      const statusLabel = task.completed ? "Completed" : deadline.label;
+      const badgeCls = task.completed ? "completed" : deadline.badgeClass;
+      const priorityLabel = (task.priority || "medium").toUpperCase();
+
+      return `
+        <div class="search-result-item" data-type="task" data-id="${escapeHtml(task.id)}" tabindex="0" role="option">
+          <div class="result-item-left">
+            <div class="result-icon-box tasks" aria-hidden="true">📝</div>
+            <div class="result-content">
+              <div class="result-title">${highlightedTitle}</div>
+              <div class="result-sub">
+                <span class="subject-badge ${escapeHtml(subj.color)}">${escapeHtml(subj.code)}</span>
+                <span class="status-badge ${badgeCls}">
+                  <span aria-hidden="true">${statusIcon}</span> ${statusLabel}
+                </span>
+                <span>• Due ${formatDueDate(task.dueDate)}</span>
+                ${highlightedNotes ? `<span class="result-notes-snippet">• ${highlightedNotes}</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="result-item-right">
+            <span class="priority-badge ${escapeHtml(task.priority || 'medium')}">${escapeHtml(priorityLabel)}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // 2. Subjects Section
+  if ((category === "all" || category === "subjects") && results.subjects.length > 0) {
+    html += `<div class="search-group-header">Subjects (${results.subjects.length})</div>`;
+    html += results.subjects.map((subj) => {
+      const highlightedName = highlightSearchMatch(subj.name, trimmed);
+      const highlightedCode = highlightSearchMatch(subj.code, trimmed);
+      const highlightedDesc = subj.description ? highlightSearchMatch(subj.description, trimmed) : "";
+
+      return `
+        <div class="search-result-item" data-type="subject" data-id="${escapeHtml(subj.id)}" tabindex="0" role="option">
+          <div class="result-item-left">
+            <div class="result-icon-box subjects" aria-hidden="true">📚</div>
+            <div class="result-content">
+              <div class="result-title">
+                ${highlightedName} 
+                <span class="subject-badge ${escapeHtml(subj.color)}">${highlightedCode}</span>
+              </div>
+              <div class="result-sub">${highlightedDesc || `${subj.completedTasks || 0} completed tasks`}</div>
+            </div>
+          </div>
+          <div class="result-item-right">
+            <span class="result-badge">${subj.progress || 0}% progress</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // 3. Planner Sessions Section
+  if ((category === "all" || category === "sessions") && results.sessions.length > 0) {
+    html += `<div class="search-group-header">Study Planner Sessions (${results.sessions.length})</div>`;
+    html += results.sessions.map((sess) => {
+      const subj = (subjects || []).find(s => s.id === sess.subjectId) || { code: "ACAD", color: "cs" };
+      const highlightedTitle = highlightSearchMatch(sess.title, trimmed);
+      const highlightedNotes = sess.notes ? highlightSearchMatch(sess.notes, trimmed) : "";
+
+      return `
+        <div class="search-result-item" data-type="session" data-id="${escapeHtml(sess.id)}" tabindex="0" role="option">
+          <div class="result-item-left">
+            <div class="result-icon-box sessions" aria-hidden="true">📅</div>
+            <div class="result-content">
+              <div class="result-title">${highlightedTitle}</div>
+              <div class="result-sub">
+                <span class="subject-badge ${escapeHtml(subj.color)}">${escapeHtml(subj.code)}</span>
+                <span>• ${sess.date} at ${formatTime12Hour(sess.startTime)} (${sess.duration}m)</span>
+                ${highlightedNotes ? `<span class="result-notes-snippet">• ${highlightedNotes}</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="result-item-right">
+            <span class="result-badge">${sess.duration} mins</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  container.innerHTML = html;
+}
+
 // Expose globally for testing or console inspection
 if (typeof window !== "undefined") {
   window.initDailyMissionFeature = initDailyMissionFeature;
@@ -4334,6 +5247,17 @@ if (typeof window !== "undefined") {
   window.renderWeeklyStudyHoursChart = renderWeeklyStudyHoursChart;
   window.renderSubjectProgressList = renderSubjectProgressList;
   window.renderWeeklyStreakTracker = renderWeeklyStreakTracker;
+  // Stage 12 Additions:
+  window.getTaskDeadlineCategory = getTaskDeadlineCategory;
+  window.renderDeadlineAlerts = renderDeadlineAlerts;
+  window.initDeadlineAlertsFeature = initDeadlineAlertsFeature;
+  window.toggleDeadlinePopover = toggleDeadlinePopover;
+  window.initGlobalSearchFeature = initGlobalSearchFeature;
+  window.performGlobalSearch = performGlobalSearch;
+  window.renderGlobalSearchResults = renderGlobalSearchResults;
+  window.highlightSearchMatch = highlightSearchMatch;
+  window.openGlobalSearchModal = openGlobalSearchModal;
+  window.closeGlobalSearchModal = closeGlobalSearchModal;
 }
 
 // Export for Node/CommonJS test environments if available
@@ -4364,7 +5288,20 @@ if (typeof module !== "undefined" && module.exports) {
     getTimerLogs: () => timerLogs,
     setTimerLogs: (logs) => { timerLogs = logs; },
     getTotalStudyHours: () => totalStudyHours,
-    setTotalStudyHours: (h) => { totalStudyHours = h; }
+    setTotalStudyHours: (h) => { totalStudyHours = h; },
+    // Stage 12 Additions:
+    getTaskDeadlineCategory,
+    renderDeadlineAlerts,
+    initDeadlineAlertsFeature,
+    toggleDeadlinePopover,
+    initGlobalSearchFeature,
+    performGlobalSearch,
+    renderGlobalSearchResults,
+    highlightSearchMatch,
+    openGlobalSearchModal,
+    closeGlobalSearchModal,
+    formatDueDate
   };
 }
+
 
