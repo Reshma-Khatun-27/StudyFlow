@@ -270,4 +270,18 @@ In this stage, comprehensive Global Search and smart Deadline Alerts have been i
 
 ---
 
+## 🗺️ Roadmap & Next Stages
+
+- [x] **Stage 1**: Initial Project Setup & Scaffolding.
+- [x] **Stage 2**: Main Dashboard UI & Responsive Layout.
+- [x] **Stage 3**: Course & Subject Management.
+- [x] **Stage 4**: Task Management (Visual States, Filters & Search).
+- [x] **Stage 5**: Persistent LocalStorage Support (`js/storage.js`).
+- [x] **Stage 6**: Weekly Study Planner (Monday–Sunday, Sessions CRUD, Persistence).
+- [x] **Stage 7**: Interactive Pomodoro Focus Timer.
+- [x] **Stage 8**: Gamification & XP System.
+- [x] **Stage 9**: Study Streak System.
+- [x] **Stage 10**: Today's Mission & Daily Quests.
+- [x] **Stage 11**: Progress Analytics Page & Real-Time Visualization.
+- [x] **Stage 12**: Global Search & Deadline Alerts.
 
