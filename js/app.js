@@ -4444,6 +4444,12 @@ function initDeadlineAlertsFeature() {
     });
   }
 
+  // Close button inside popover header
+  const closeAlertsBtn = document.getElementById("closeAlertsPopoverBtn");
+  const alertsBackdrop = document.getElementById("alertsBackdrop");
+  if (closeAlertsBtn) closeAlertsBtn.addEventListener("click", () => toggleDeadlinePopover(false));
+  if (alertsBackdrop) alertsBackdrop.addEventListener("click", () => toggleDeadlinePopover(false));
+
   // Popover filter tabs
   if (popoverTabs) {
     popoverTabs.addEventListener("click", (e) => {
@@ -4540,14 +4546,19 @@ function initDeadlineAlertsFeature() {
 function toggleDeadlinePopover(show) {
   const popover = document.getElementById("deadlineAlertsPopover");
   const bellBtn = document.getElementById("deadlineAlertsBellBtn");
+  const backdrop = document.getElementById("alertsBackdrop");
   if (!popover) return;
 
   if (show) {
     popover.style.display = "block";
+    if (backdrop) {
+      backdrop.style.display = window.innerWidth <= 992 ? "block" : "none";
+    }
     if (bellBtn) bellBtn.setAttribute("aria-expanded", "true");
     renderDeadlineAlerts(currentDeadlinePopoverFilter, currentDashboardDeadlinesFilter);
   } else {
     popover.style.display = "none";
+    if (backdrop) backdrop.style.display = "none";
     if (bellBtn) bellBtn.setAttribute("aria-expanded", "false");
   }
 }
