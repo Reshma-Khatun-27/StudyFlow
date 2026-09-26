@@ -407,14 +407,54 @@ let streakData = {
 // Active tracking for Today's Mission System
 let dailyMission = null;
 
+// Active tracking for Settings & Preferences
+let currentUserName = (typeof StudyFlowStorage !== "undefined")
+  ? StudyFlowStorage.loadUserName("Alex Morgan")
+  : "Alex Morgan";
+
+let currentUserRole = (typeof StudyFlowStorage !== "undefined")
+  ? StudyFlowStorage.loadUserRole("Computer Science • Year 2")
+  : "Computer Science • Year 2";
+
+let currentTheme = (typeof StudyFlowStorage !== "undefined")
+  ? StudyFlowStorage.loadTheme("light")
+  : "light";
+
+let currentThemeAccent = (typeof StudyFlowStorage !== "undefined")
+  ? StudyFlowStorage.loadThemeAccent("cs")
+  : "cs";
+
+// Early theme application to prevent flash of unstyled theme
+(function applyEarlyTheme() {
+  try {
+    if (typeof document === "undefined") return;
+    const storedTheme = (typeof StudyFlowStorage !== "undefined")
+      ? StudyFlowStorage.loadTheme("light")
+      : (localStorage.getItem("studyflow_theme") || "light");
+    let effective = storedTheme;
+    if (storedTheme === "system") {
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      effective = prefersDark ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", effective);
+    document.documentElement.setAttribute("data-theme-setting", storedTheme);
+
+    const storedAccent = (typeof StudyFlowStorage !== "undefined")
+      ? StudyFlowStorage.loadThemeAccent("cs")
+      : (localStorage.getItem("studyflow_theme_accent") || "cs");
+    document.documentElement.setAttribute("data-accent", storedAccent);
+  } catch (e) {}
+})();
+
 // ============================================================================
 // Initialization on DOM Load
 // ============================================================================
-document.addEventListener("DOMContentLoaded", () => {
-  console.log("StudyFlow initialized with persistent LocalStorage support.");
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", () => {
+    console.log("StudyFlow initialized with persistent LocalStorage support.");
 
-  initCurrentDate();
-  initTimeGreeting();
+    initCurrentDate();
+    initTimeGreeting();
   initMobileSidebar();
   initNavigationSwitcher();
   initTaskCheckboxes();
@@ -428,7 +468,9 @@ document.addEventListener("DOMContentLoaded", () => {
   initProgressAnalyticsFeature();
   initDeadlineAlertsFeature();
   initGlobalSearchFeature();
-});
+  initSettingsFeature();
+  });
+}
 
 // ============================================================================
 // 1. View Routing & Navigation Switcher
@@ -440,6 +482,7 @@ function switchView(viewName) {
   const plannerView = document.getElementById("plannerView");
   const timerView = document.getElementById("timerView");
   const progressView = document.getElementById("progressView");
+  const settingsView = document.getElementById("settingsView");
 
   const navDashboard = document.getElementById("navDashboard");
   const navSubjects = document.getElementById("navSubjects");
@@ -447,6 +490,7 @@ function switchView(viewName) {
   const navPlanner = document.getElementById("navPlanner");
   const navTimer = document.getElementById("navTimer");
   const navProgress = document.getElementById("navProgress");
+  const navSettings = document.getElementById("navSettings");
 
   if (!dashboardView || !subjectsView || !tasksView) return;
 
@@ -469,6 +513,10 @@ function switchView(viewName) {
     progressView.hidden = true;
     progressView.classList.remove("active");
   }
+  if (settingsView) {
+    settingsView.hidden = true;
+    settingsView.classList.remove("active");
+  }
 
   // Deactivate all sidebar items
   if (navDashboard) navDashboard.classList.remove("active");
@@ -477,6 +525,7 @@ function switchView(viewName) {
   if (navPlanner) navPlanner.classList.remove("active");
   if (navTimer) navTimer.classList.remove("active");
   if (navProgress) navProgress.classList.remove("active");
+  if (navSettings) navSettings.classList.remove("active");
 
   if (viewName === "subjects") {
     subjectsView.hidden = false;
@@ -517,6 +566,14 @@ function switchView(viewName) {
     if (navProgress) navProgress.classList.add("active");
     renderProgressAnalytics();
     window.scrollTo({ top: 0, behavior: "smooth" });
+  } else if (viewName === "settings") {
+    if (settingsView) {
+      settingsView.hidden = false;
+      settingsView.classList.add("active");
+    }
+    if (navSettings) navSettings.classList.add("active");
+    renderSettingsPage();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   } else {
     // Default to Dashboard
     dashboardView.hidden = false;
@@ -539,6 +596,7 @@ function initNavigationSwitcher() {
   const navPlanner = document.getElementById("navPlanner");
   const navTimer = document.getElementById("navTimer");
   const navProgress = document.getElementById("navProgress");
+  const navSettings = document.getElementById("navSettings");
 
   if (navDashboard) {
     navDashboard.addEventListener("click", (e) => {
@@ -588,9 +646,17 @@ function initNavigationSwitcher() {
     });
   }
 
+  if (navSettings) {
+    navSettings.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchView("settings");
+      closeMobileSidebar();
+    });
+  }
+
   // Other inactive sidebar items
   const otherNavItems = document.querySelectorAll(
-    ".sidebar-nav .nav-item:not(#navDashboard):not(#navSubjects):not(#navTasks):not(#navPlanner):not(#navTimer):not(#navProgress)"
+    ".sidebar-nav .nav-item:not(#navDashboard):not(#navSubjects):not(#navTasks):not(#navPlanner):not(#navTimer):not(#navProgress):not(#navSettings)"
   );
   otherNavItems.forEach((item) => {
     item.addEventListener("click", (e) => {
@@ -646,6 +712,14 @@ function initNavigationSwitcher() {
     link.addEventListener("click", (e) => {
       e.preventDefault();
       switchView("progress");
+      closeMobileSidebar();
+    });
+  });
+
+  document.querySelectorAll('a[href="#settings"]').forEach(link => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchView("settings");
       closeMobileSidebar();
     });
   });
@@ -1917,8 +1991,11 @@ function initTimeGreeting() {
   }
 
   if (studentGreeting) {
-    studentGreeting.textContent = `Welcome back, Alex! 👋`;
+    const firstName = getFirstName(currentUserName);
+    studentGreeting.textContent = `Welcome back, ${firstName}! 👋`;
   }
+
+  updateUserIdentityUI(currentUserName, currentUserRole);
 }
 
 // ============================================================================
@@ -5247,6 +5324,618 @@ function renderGlobalSearchResults(results, query, category = "all") {
   container.innerHTML = html;
 }
 
+// ============================================================================
+// 14. Settings & Preferences Feature (Profile, Theme, App Info, Data Reset)
+// ============================================================================
+
+/**
+ * Returns initials from a full name (e.g. "Alex Morgan" -> "AM")
+ */
+function getUserInitials(name) {
+  if (!name || typeof name !== "string") return "AM";
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "AM";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+/**
+ * Returns first name for friendly greeting (e.g. "Alex Morgan" -> "Alex")
+ */
+function getFirstName(fullName) {
+  if (!fullName || typeof fullName !== "string") return "Alex";
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  return parts[0] || "Alex";
+}
+
+/**
+ * Synchronizes user name, role, and avatar initials across the entire UI
+ */
+function updateUserIdentityUI(name, role) {
+  const safeName = (name && name.trim()) ? name.trim() : "Alex Morgan";
+  const safeRole = (role && role.trim()) ? role.trim() : "Computer Science • Year 2";
+  const initials = getUserInitials(safeName);
+  const firstName = getFirstName(safeName);
+
+  // 1. Sidebar Profile Footer
+  const sidebarUserName = document.getElementById("sidebarUserName");
+  if (sidebarUserName) sidebarUserName.textContent = safeName;
+
+  const sidebarUserRole = document.getElementById("sidebarUserRole");
+  if (sidebarUserRole) sidebarUserRole.textContent = safeRole;
+
+  const sidebarUserAvatar = document.getElementById("sidebarUserAvatar");
+  if (sidebarUserAvatar) sidebarUserAvatar.textContent = initials;
+
+  // 2. Mobile Topbar
+  const mobileUserAvatar = document.getElementById("mobileUserAvatar");
+  if (mobileUserAvatar) mobileUserAvatar.textContent = initials;
+
+  // 3. Dashboard Welcome Header Greeting
+  const studentGreeting = document.getElementById("studentGreeting");
+  if (studentGreeting) {
+    studentGreeting.textContent = `Welcome back, ${firstName}! 👋`;
+  }
+
+  // 4. Settings Card Preview Box
+  const settingsPreviewName = document.getElementById("settingsPreviewName");
+  if (settingsPreviewName) settingsPreviewName.textContent = safeName;
+
+  const settingsPreviewRole = document.getElementById("settingsPreviewRole");
+  if (settingsPreviewRole) settingsPreviewRole.textContent = safeRole;
+
+  const settingsAvatarPreview = document.getElementById("settingsAvatarPreview");
+  if (settingsAvatarPreview) settingsAvatarPreview.textContent = initials;
+}
+
+/**
+ * Applies a theme mode ("light" | "dark" | "system") to the application
+ */
+function applyTheme(theme) {
+  currentTheme = ["light", "dark", "system"].includes(theme) ? theme : "light";
+
+  if (typeof StudyFlowStorage !== "undefined") {
+    StudyFlowStorage.saveTheme(currentTheme);
+  } else {
+    try {
+      localStorage.setItem("studyflow_theme", currentTheme);
+    } catch (e) {}
+  }
+
+  let effectiveTheme = currentTheme;
+  if (currentTheme === "system") {
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    effectiveTheme = prefersDark ? "dark" : "light";
+  }
+
+  document.documentElement.setAttribute("data-theme", effectiveTheme);
+  document.documentElement.setAttribute("data-theme-setting", currentTheme);
+
+  updateThemeSelectionUI(currentTheme);
+}
+
+/**
+ * Applies an accent color palette to the application
+ */
+function applyThemeAccent(accent) {
+  const validAccents = ["cs", "math", "emerald", "psych", "rose", "physics"];
+  currentThemeAccent = validAccents.includes(accent) ? accent : "cs";
+
+  if (typeof StudyFlowStorage !== "undefined") {
+    StudyFlowStorage.saveThemeAccent(currentThemeAccent);
+  } else {
+    try {
+      localStorage.setItem("studyflow_theme_accent", currentThemeAccent);
+    } catch (e) {}
+  }
+
+  document.documentElement.setAttribute("data-accent", currentThemeAccent);
+  updateThemeAccentUI(currentThemeAccent);
+}
+
+/**
+ * Updates the theme radio cards UI selection states
+ */
+function updateThemeSelectionUI(selectedTheme) {
+  const radioInputs = document.querySelectorAll('input[name="themeMode"]');
+  radioInputs.forEach((input) => {
+    input.checked = (input.value === selectedTheme);
+  });
+
+  const cards = document.querySelectorAll(".theme-option-card");
+  cards.forEach((card) => {
+    const radio = card.querySelector('input[name="themeMode"]');
+    if (radio && radio.value === selectedTheme) {
+      card.classList.add("active");
+    } else {
+      card.classList.remove("active");
+    }
+  });
+}
+
+/**
+ * Updates the accent chips UI selection states
+ */
+function updateThemeAccentUI(selectedAccent) {
+  const chips = document.querySelectorAll(".accent-chip-option");
+  chips.forEach((chip) => {
+    const radio = chip.querySelector('input[name="themeAccent"]');
+    const span = chip.querySelector(".accent-chip");
+    if (radio && radio.value === selectedAccent) {
+      radio.checked = true;
+      if (span) span.classList.add("active");
+    } else {
+      if (span) span.classList.remove("active");
+    }
+  });
+}
+
+/**
+ * Helper to show an informational toast notification
+ */
+function showNotificationToast(title, message, icon = "⚙️") {
+  const container = document.getElementById("xpToastContainer");
+  if (!container) return;
+
+  const toast = document.createElement("div");
+  toast.className = "xp-toast";
+  toast.setAttribute("role", "status");
+  toast.innerHTML = `
+    <div class="toast-icon">${icon}</div>
+    <div class="toast-body">
+      <span class="toast-title">${escapeHtml(title)}</span>
+      <span class="toast-desc">${escapeHtml(message)}</span>
+    </div>
+  `;
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    if (toast.parentNode) {
+      toast.parentNode.removeChild(toast);
+    }
+  }, 3200);
+}
+
+/**
+ * Renders the Settings workspace view and synchronizes all data fields
+ */
+function renderSettingsPage() {
+  // 1. Synchronize Profile input fields
+  const userNameInput = document.getElementById("settingsUserNameInput");
+  if (userNameInput) userNameInput.value = currentUserName;
+
+  const userRoleInput = document.getElementById("settingsUserRoleInput");
+  if (userRoleInput) userRoleInput.value = currentUserRole;
+
+  const errorEl = document.getElementById("settingsUserNameError");
+  if (errorEl) errorEl.textContent = "";
+
+  // 2. Synchronize Profile Preview Box
+  updateUserIdentityUI(currentUserName, currentUserRole);
+
+  // 3. Synchronize Theme & Accent selectors
+  updateThemeSelectionUI(currentTheme);
+  updateThemeAccentUI(currentThemeAccent);
+
+  // 4. Update Workspace Diagnostics Stats
+  const diagSubjects = document.getElementById("diagSubjectsCount");
+  if (diagSubjects) diagSubjects.textContent = subjects.length;
+
+  const diagTasks = document.getElementById("diagTasksCount");
+  if (diagTasks) diagTasks.textContent = tasks.length;
+
+  const diagSessions = document.getElementById("diagSessionsCount");
+  if (diagSessions) diagSessions.textContent = sessions.length;
+
+  const diagStudyHours = document.getElementById("diagStudyHours");
+  if (diagStudyHours) diagStudyHours.textContent = (Number(totalStudyHours) || 0).toFixed(1);
+
+  const diagStreak = document.getElementById("diagStreakCount");
+  if (diagStreak) diagStreak.textContent = (streakData && streakData.currentStreak) ? streakData.currentStreak : 0;
+
+  const diagXp = document.getElementById("diagXpCount");
+  if (diagXp) diagXp.textContent = totalXp || 0;
+
+  const diagStorageSize = document.getElementById("diagStorageSize");
+  if (diagStorageSize && typeof StudyFlowStorage !== "undefined") {
+    const diag = StudyFlowStorage.getStorageDiagnostics();
+    diagStorageSize.textContent = `~${diag.formattedSize}`;
+  }
+
+  // 5. Update Status Pill
+  const statusText = document.getElementById("settingsStatusText");
+  if (statusText) statusText.textContent = "Local Storage Active";
+}
+
+/**
+ * Opens the Clear All Data Confirmation Modal
+ */
+function openClearDataModal() {
+  const backdrop = document.getElementById("clearDataModalBackdrop");
+  const checkbox = document.getElementById("confirmClearDataCheckbox");
+  const confirmBtn = document.getElementById("confirmClearDataBtn");
+
+  if (checkbox) checkbox.checked = false;
+  if (confirmBtn) confirmBtn.disabled = true;
+
+  if (backdrop) {
+    backdrop.classList.add("active");
+    backdrop.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+}
+
+/**
+ * Closes the Clear All Data Confirmation Modal
+ */
+function closeClearDataModal() {
+  const backdrop = document.getElementById("clearDataModalBackdrop");
+  if (backdrop) {
+    backdrop.classList.remove("active");
+    backdrop.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+}
+
+/**
+ * Opens the Reset Application Confirmation Modal
+ */
+function openResetAppModal() {
+  const backdrop = document.getElementById("resetAppModalBackdrop");
+  if (backdrop) {
+    backdrop.classList.add("active");
+    backdrop.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+}
+
+/**
+ * Closes the Reset Application Confirmation Modal
+ */
+function closeResetAppModal() {
+  const backdrop = document.getElementById("resetAppModalBackdrop");
+  if (backdrop) {
+    backdrop.classList.remove("active");
+    backdrop.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+}
+
+/**
+ * Permanently erases all user data across all workspaces after user confirmation
+ */
+function executeClearAllData() {
+  // 1. Stop timer if currently ticking
+  if (typeof timerInterval !== "undefined" && timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  timerIsRunning = false;
+  timerRemaining = TIMER_DURATIONS.focus;
+  timerMode = "focus";
+
+  // 2. Empty all in-memory datasets
+  subjects = [];
+  tasks = [];
+  sessions = [];
+  timerLogs = [];
+  totalStudyHours = 0;
+  userLevel = 1;
+  currentXp = 0;
+  totalXp = 0;
+  awardedTaskIds = [];
+  streakData = {
+    currentStreak: 0,
+    longestStreak: 0,
+    totalStudyDays: 0,
+    lastStudyDate: null,
+    studyDays: [],
+    history: []
+  };
+
+  // 3. Clear data from LocalStorage via Storage module
+  if (typeof StudyFlowStorage !== "undefined") {
+    StudyFlowStorage.clearAllUserData();
+  }
+
+  // 4. Close the modal
+  closeClearDataModal();
+
+  // 5. Re-render all views and cached lists
+  renderSubjects();
+  renderTasks();
+  renderWeeklyPlanner();
+  renderTimerLogs();
+  updateTimerDisplay();
+  updateDashboardGamificationDisplay();
+  updateDashboardStreakDisplay();
+  renderDailyMissionCard();
+
+  if (typeof renderDeadlineAlerts === "function") {
+    renderDeadlineAlerts();
+  }
+  if (typeof renderProgressAnalytics === "function") {
+    renderProgressAnalytics();
+  }
+
+  renderSettingsPage();
+
+  // 6. Notify user
+  showNotificationToast("All Data Cleared", "Your StudyFlow records have been wiped clean.", "🗑️");
+}
+
+/**
+ * Restores the application to factory default sample data after user confirmation
+ */
+function executeResetApplication() {
+  // 1. Stop timer if ticking
+  if (typeof timerInterval !== "undefined" && timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  timerIsRunning = false;
+  timerRemaining = TIMER_DURATIONS.focus;
+  timerMode = "focus";
+
+  // 2. Restore default datasets
+  subjects = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+  tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+  sessions = (typeof getDefaultSessions === "function") ? getDefaultSessions() : [];
+  timerLogs = [];
+  totalStudyHours = 18.5;
+  userLevel = 3;
+  currentXp = 820;
+  totalXp = 2820;
+  awardedTaskIds = ["task1", "task2", "task3"];
+  streakData = {
+    currentStreak: 3,
+    longestStreak: 5,
+    totalStudyDays: 3,
+    lastStudyDate: formatISODate(new Date()),
+    studyDays: [getRelativeDate(-2), getRelativeDate(-1), getRelativeDate(0)],
+    history: []
+  };
+
+  currentUserName = "Alex Morgan";
+  currentUserRole = "Computer Science • Year 2";
+
+  // 3. Persist restored defaults to storage
+  if (typeof StudyFlowStorage !== "undefined") {
+    StudyFlowStorage.saveSubjects(subjects);
+    StudyFlowStorage.saveTasks(tasks);
+    StudyFlowStorage.saveSessions(sessions);
+    StudyFlowStorage.saveTimerLogs(timerLogs);
+    StudyFlowStorage.saveTotalStudyHours(totalStudyHours);
+    StudyFlowStorage.saveGamification({
+      level: userLevel,
+      currentXp: currentXp,
+      totalXp: totalXp,
+      xpPerLevel: 1000,
+      awardedTaskIds: awardedTaskIds
+    });
+    StudyFlowStorage.saveStreak(streakData);
+    StudyFlowStorage.saveUserName(currentUserName);
+    StudyFlowStorage.saveUserRole(currentUserRole);
+    StudyFlowStorage.generateDailyMission(formatISODate(new Date()));
+  }
+
+  // 4. Update Identity UI
+  updateUserIdentityUI(currentUserName, currentUserRole);
+
+  // 5. Close the modal
+  closeResetAppModal();
+
+  // 6. Re-render all views
+  renderSubjects();
+  renderTasks();
+  renderWeeklyPlanner();
+  renderTimerLogs();
+  updateTimerDisplay();
+  updateDashboardGamificationDisplay();
+  updateDashboardStreakDisplay();
+  renderDailyMissionCard();
+
+  if (typeof renderDeadlineAlerts === "function") {
+    renderDeadlineAlerts();
+  }
+  if (typeof renderProgressAnalytics === "function") {
+    renderProgressAnalytics();
+  }
+
+  renderSettingsPage();
+
+  // 7. Notify user
+  showNotificationToast("Application Reset", "Factory demo courses, tasks, and XP restored.", "🔄");
+}
+
+/**
+ * Initializes all event listeners for the Settings workspace and confirmation modals
+ */
+function initSettingsFeature() {
+  // 1. Initial Identity and Theme Setup
+  updateUserIdentityUI(currentUserName, currentUserRole);
+  applyTheme(currentTheme);
+  applyThemeAccent(currentThemeAccent);
+
+  // 2. Profile Form & Live Preview
+  const profileForm = document.getElementById("settingsProfileForm");
+  const userNameInput = document.getElementById("settingsUserNameInput");
+  const userRoleInput = document.getElementById("settingsUserRoleInput");
+  const nameError = document.getElementById("settingsUserNameError");
+  const resetProfileBtn = document.getElementById("resetProfileBtn");
+
+  if (userNameInput) {
+    userNameInput.addEventListener("input", () => {
+      const val = userNameInput.value.trim();
+      const previewName = document.getElementById("settingsPreviewName");
+      const previewAvatar = document.getElementById("settingsAvatarPreview");
+      if (previewName) previewName.textContent = val || "Student Name";
+      if (previewAvatar) previewAvatar.textContent = getUserInitials(val || "AM");
+      if (nameError) nameError.textContent = "";
+    });
+  }
+
+  if (userRoleInput) {
+    userRoleInput.addEventListener("input", () => {
+      const val = userRoleInput.value.trim();
+      const previewRole = document.getElementById("settingsPreviewRole");
+      if (previewRole) previewRole.textContent = val || "Student";
+    });
+  }
+
+  if (profileForm) {
+    profileForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newName = userNameInput ? userNameInput.value.trim() : "";
+      const newRole = userRoleInput ? userRoleInput.value.trim() : "";
+
+      if (!newName) {
+        if (nameError) nameError.textContent = "Please enter your name.";
+        if (userNameInput) userNameInput.focus();
+        return;
+      }
+
+      currentUserName = newName;
+      currentUserRole = newRole || "Computer Science • Year 2";
+
+      if (typeof StudyFlowStorage !== "undefined") {
+        StudyFlowStorage.saveUserName(currentUserName);
+        StudyFlowStorage.saveUserRole(currentUserRole);
+      }
+
+      updateUserIdentityUI(currentUserName, currentUserRole);
+      showNotificationToast("Profile Saved", `Name updated to "${currentUserName}"`, "👤");
+    });
+  }
+
+  if (resetProfileBtn) {
+    resetProfileBtn.addEventListener("click", () => {
+      currentUserName = "Alex Morgan";
+      currentUserRole = "Computer Science • Year 2";
+
+      if (typeof StudyFlowStorage !== "undefined") {
+        StudyFlowStorage.saveUserName(currentUserName);
+        StudyFlowStorage.saveUserRole(currentUserRole);
+      }
+
+      if (userNameInput) userNameInput.value = currentUserName;
+      if (userRoleInput) userRoleInput.value = currentUserRole;
+      if (nameError) nameError.textContent = "";
+
+      updateUserIdentityUI(currentUserName, currentUserRole);
+      showNotificationToast("Profile Reset", "Name restored to default (Alex Morgan).", "👤");
+    });
+  }
+
+  // 3. Theme Mode Radio Change
+  const themeRadios = document.querySelectorAll('input[name="themeMode"]');
+  themeRadios.forEach((radio) => {
+    radio.addEventListener("change", (e) => {
+      if (e.target.checked) {
+        applyTheme(e.target.value);
+        showNotificationToast("Theme Updated", `Switched to ${e.target.value.charAt(0).toUpperCase() + e.target.value.slice(1)} mode.`, "🎨");
+      }
+    });
+  });
+
+  // 4. Accent Palette Radio Change
+  const accentRadios = document.querySelectorAll('input[name="themeAccent"]');
+  accentRadios.forEach((radio) => {
+    radio.addEventListener("change", (e) => {
+      if (e.target.checked) {
+        applyThemeAccent(e.target.value);
+      }
+    });
+  });
+
+  // 5. System Theme Listener for automatic OS changes
+  if (window.matchMedia) {
+    try {
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+        if (currentTheme === "system") {
+          applyTheme("system");
+        }
+      });
+    } catch (e) {}
+  }
+
+  // 6. Clear All Data Modal Triggers & Controls
+  const openClearDataBtn = document.getElementById("openClearDataModalBtn");
+  const cancelClearDataBtn = document.getElementById("cancelClearDataBtn");
+  const closeClearDataBtn = document.getElementById("closeClearDataModalBtn");
+  const confirmClearDataCheckbox = document.getElementById("confirmClearDataCheckbox");
+  const confirmClearDataBtn = document.getElementById("confirmClearDataBtn");
+  const clearDataBackdrop = document.getElementById("clearDataModalBackdrop");
+
+  if (openClearDataBtn) {
+    openClearDataBtn.addEventListener("click", openClearDataModal);
+  }
+  if (cancelClearDataBtn) {
+    cancelClearDataBtn.addEventListener("click", closeClearDataModal);
+  }
+  if (closeClearDataBtn) {
+    closeClearDataBtn.addEventListener("click", closeClearDataModal);
+  }
+  if (confirmClearDataCheckbox && confirmClearDataBtn) {
+    confirmClearDataCheckbox.addEventListener("change", (e) => {
+      confirmClearDataBtn.disabled = !e.target.checked;
+    });
+  }
+  if (confirmClearDataBtn) {
+    confirmClearDataBtn.addEventListener("click", () => {
+      if (confirmClearDataCheckbox && confirmClearDataCheckbox.checked) {
+        executeClearAllData();
+      }
+    });
+  }
+  if (clearDataBackdrop) {
+    clearDataBackdrop.addEventListener("click", (e) => {
+      if (e.target === clearDataBackdrop) {
+        closeClearDataModal();
+      }
+    });
+  }
+
+  // 7. Reset Application Modal Triggers & Controls
+  const openResetAppBtn = document.getElementById("openResetAppModalBtn");
+  const cancelResetAppBtn = document.getElementById("cancelResetAppBtn");
+  const closeResetAppBtn = document.getElementById("closeResetAppModalBtn");
+  const confirmResetAppBtn = document.getElementById("confirmResetAppBtn");
+  const resetAppBackdrop = document.getElementById("resetAppModalBackdrop");
+
+  if (openResetAppBtn) {
+    openResetAppBtn.addEventListener("click", openResetAppModal);
+  }
+  if (cancelResetAppBtn) {
+    cancelResetAppBtn.addEventListener("click", closeResetAppModal);
+  }
+  if (closeResetAppBtn) {
+    closeResetAppBtn.addEventListener("click", closeResetAppModal);
+  }
+  if (confirmResetAppBtn) {
+    confirmResetAppBtn.addEventListener("click", executeResetApplication);
+  }
+  if (resetAppBackdrop) {
+    resetAppBackdrop.addEventListener("click", (e) => {
+      if (e.target === resetAppBackdrop) {
+        closeResetAppModal();
+      }
+    });
+  }
+
+  // 8. Global Escape Key Listener for Modals
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (clearDataBackdrop && clearDataBackdrop.classList.contains("active")) {
+        closeClearDataModal();
+      }
+      if (resetAppBackdrop && resetAppBackdrop.classList.contains("active")) {
+        closeResetAppModal();
+      }
+    }
+  });
+}
+
 // Expose globally for testing or console inspection
 if (typeof window !== "undefined") {
   window.initDailyMissionFeature = initDailyMissionFeature;
@@ -5269,6 +5958,28 @@ if (typeof window !== "undefined") {
   window.highlightSearchMatch = highlightSearchMatch;
   window.openGlobalSearchModal = openGlobalSearchModal;
   window.closeGlobalSearchModal = closeGlobalSearchModal;
+  // Stage 13 Additions (Settings):
+  window.initSettingsFeature = initSettingsFeature;
+  window.renderSettingsPage = renderSettingsPage;
+  window.updateUserIdentityUI = updateUserIdentityUI;
+  window.getUserInitials = getUserInitials;
+  window.getFirstName = getFirstName;
+  window.applyTheme = applyTheme;
+  window.applyThemeAccent = applyThemeAccent;
+  window.openClearDataModal = openClearDataModal;
+  window.closeClearDataModal = closeClearDataModal;
+  window.openResetAppModal = openResetAppModal;
+  window.closeResetAppModal = closeResetAppModal;
+  window.executeClearAllData = executeClearAllData;
+  window.executeResetApplication = executeResetApplication;
+  window.getSubjects = () => subjects;
+  window.getTasks = () => tasks;
+  window.getSessions = () => sessions;
+  window.getTimerLogs = () => timerLogs;
+  window.getTotalStudyHours = () => totalStudyHours;
+  window.getCurrentUserName = () => currentUserName;
+  window.getCurrentUserRole = () => currentUserRole;
+  window.getCurrentTheme = () => currentTheme;
 }
 
 // Export for Node/CommonJS test environments if available
@@ -5311,8 +6022,25 @@ if (typeof module !== "undefined" && module.exports) {
     highlightSearchMatch,
     openGlobalSearchModal,
     closeGlobalSearchModal,
-    formatDueDate
+    formatDueDate,
+    // Stage 13 Additions (Settings):
+    initSettingsFeature,
+    renderSettingsPage,
+    updateUserIdentityUI,
+    getUserInitials,
+    getFirstName,
+    applyTheme,
+    applyThemeAccent,
+    openClearDataModal,
+    closeClearDataModal,
+    openResetAppModal,
+    closeResetAppModal,
+    executeClearAllData,
+    executeResetApplication,
+    getCurrentUserName: () => currentUserName,
+    getCurrentTheme: () => currentTheme
   };
 }
+
 
 

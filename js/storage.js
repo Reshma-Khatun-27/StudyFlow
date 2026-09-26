@@ -18,6 +18,10 @@ const StudyFlowStorage = (() => {
     GAMIFICATION: "studyflow_gamification",
     STREAK: "studyflow_streak",
     DAILY_MISSION: "studyflow_daily_mission",
+    USER_NAME: "studyflow_user_name",
+    USER_ROLE: "studyflow_user_role",
+    THEME: "studyflow_theme",
+    THEME_ACCENT: "studyflow_theme_accent",
     INITIALIZED: "studyflow_initialized"
   };
 
@@ -982,6 +986,186 @@ const StudyFlowStorage = (() => {
   }
 
   /**
+   * Load user name from LocalStorage.
+   *
+   * @param {string} defaultName - Fallback name (e.g. "Alex Morgan")
+   * @returns {string} User name
+   */
+  function loadUserName(defaultName = "Alex Morgan") {
+    if (!isAvailable()) return defaultName;
+    try {
+      const stored = window.localStorage.getItem(KEYS.USER_NAME);
+      return (stored && stored.trim()) ? stored.trim() : defaultName;
+    } catch (e) {
+      return defaultName;
+    }
+  }
+
+  /**
+   * Save user name to LocalStorage.
+   *
+   * @param {string} name - User's name
+   * @returns {boolean} True if saved
+   */
+  function saveUserName(name) {
+    if (!isAvailable()) return false;
+    try {
+      const val = (typeof name === "string" && name.trim()) ? name.trim() : "Alex Morgan";
+      window.localStorage.setItem(KEYS.USER_NAME, val);
+      return true;
+    } catch (e) {
+      console.error("StudyFlow: Error saving user name.", e);
+      return false;
+    }
+  }
+
+  /**
+   * Load user academic role / title from LocalStorage.
+   */
+  function loadUserRole(defaultRole = "Computer Science • Year 2") {
+    if (!isAvailable()) return defaultRole;
+    try {
+      const stored = window.localStorage.getItem(KEYS.USER_ROLE);
+      return (stored && stored.trim()) ? stored.trim() : defaultRole;
+    } catch (e) {
+      return defaultRole;
+    }
+  }
+
+  /**
+   * Save user academic role to LocalStorage.
+   */
+  function saveUserRole(role) {
+    if (!isAvailable()) return false;
+    try {
+      const val = (typeof role === "string" && role.trim()) ? role.trim() : "Computer Science • Year 2";
+      window.localStorage.setItem(KEYS.USER_ROLE, val);
+      return true;
+    } catch (e) {
+      console.error("StudyFlow: Error saving user role.", e);
+      return false;
+    }
+  }
+
+  /**
+   * Load theme preference from LocalStorage ("light" | "dark" | "system").
+   */
+  function loadTheme(defaultTheme = "light") {
+    if (!isAvailable()) return defaultTheme;
+    try {
+      const stored = window.localStorage.getItem(KEYS.THEME);
+      return (stored && ["light", "dark", "system"].includes(stored)) ? stored : defaultTheme;
+    } catch (e) {
+      return defaultTheme;
+    }
+  }
+
+  /**
+   * Save theme preference to LocalStorage.
+   */
+  function saveTheme(theme) {
+    if (!isAvailable()) return false;
+    try {
+      const val = ["light", "dark", "system"].includes(theme) ? theme : "light";
+      window.localStorage.setItem(KEYS.THEME, val);
+      return true;
+    } catch (e) {
+      console.error("StudyFlow: Error saving theme preference.", e);
+      return false;
+    }
+  }
+
+  /**
+   * Load theme accent color.
+   */
+  function loadThemeAccent(defaultAccent = "cs") {
+    if (!isAvailable()) return defaultAccent;
+    try {
+      const stored = window.localStorage.getItem(KEYS.THEME_ACCENT);
+      return (stored && stored.trim()) ? stored.trim() : defaultAccent;
+    } catch (e) {
+      return defaultAccent;
+    }
+  }
+
+  /**
+   * Save theme accent color.
+   */
+  function saveThemeAccent(accent) {
+    if (!isAvailable()) return false;
+    try {
+      window.localStorage.setItem(KEYS.THEME_ACCENT, String(accent).trim());
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /**
+   * Calculate approximate storage footprint and statistics.
+   */
+  function getStorageDiagnostics() {
+    if (!isAvailable()) {
+      return { totalBytes: 0, formattedSize: "0.0 KB", keyCount: 0 };
+    }
+    try {
+      let totalBytes = 0;
+      let keyCount = 0;
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const key = window.localStorage.key(i);
+        if (key && key.startsWith("studyflow_")) {
+          const val = window.localStorage.getItem(key) || "";
+          totalBytes += (key.length + val.length) * 2;
+          keyCount++;
+        }
+      }
+      const kb = (totalBytes / 1024).toFixed(1);
+      return {
+        totalBytes,
+        formattedSize: `${kb} KB`,
+        keyCount
+      };
+    } catch (e) {
+      return { totalBytes: 0, formattedSize: "Unknown", keyCount: 0 };
+    }
+  }
+
+  /**
+   * Clear all user content data, leaving clean empty records.
+   * Stores empty arrays so loadSubjects/loadTasks won't auto-reseed defaults.
+   */
+  function clearAllUserData() {
+    if (!isAvailable()) return;
+    try {
+      window.localStorage.setItem(KEYS.SUBJECTS, JSON.stringify([]));
+      window.localStorage.setItem(KEYS.TASKS, JSON.stringify([]));
+      window.localStorage.setItem(KEYS.SESSIONS, JSON.stringify([]));
+      window.localStorage.setItem(KEYS.TIMER_LOGS, JSON.stringify([]));
+      window.localStorage.removeItem(KEYS.TIMER_STATE);
+      window.localStorage.setItem(KEYS.TOTAL_STUDY_HOURS, "0");
+      window.localStorage.setItem(KEYS.GAMIFICATION, JSON.stringify({
+        level: 1,
+        currentXp: 0,
+        totalXp: 0,
+        xpPerLevel: 1000,
+        awardedTaskIds: []
+      }));
+      window.localStorage.setItem(KEYS.STREAK, JSON.stringify({
+        currentStreak: 0,
+        longestStreak: 0,
+        studyDates: [],
+        totalStudyDays: 0,
+        lastStudyDate: null
+      }));
+      window.localStorage.removeItem(KEYS.DAILY_MISSION);
+      // Mark initialized as true so defaults aren't auto-reseeded
+      window.localStorage.setItem(KEYS.INITIALIZED, "true");
+    } catch (err) {
+      console.error("StudyFlow: Error clearing user data.", err);
+    }
+  }
+
+  /**
    * Clear all StudyFlow persistent storage (useful for testing or resetting defaults)
    */
   function clearAll() {
@@ -996,6 +1180,10 @@ const StudyFlowStorage = (() => {
       window.localStorage.removeItem(KEYS.GAMIFICATION);
       window.localStorage.removeItem(KEYS.STREAK);
       window.localStorage.removeItem(KEYS.DAILY_MISSION);
+      window.localStorage.removeItem(KEYS.USER_NAME);
+      window.localStorage.removeItem(KEYS.USER_ROLE);
+      window.localStorage.removeItem(KEYS.THEME);
+      window.localStorage.removeItem(KEYS.THEME_ACCENT);
       window.localStorage.removeItem(KEYS.INITIALIZED);
     } catch (err) {
       console.error("StudyFlow: Error clearing LocalStorage.", err);
@@ -1038,6 +1226,16 @@ const StudyFlowStorage = (() => {
     saveXP,
     loadLevel,
     saveLevel,
+    loadUserName,
+    saveUserName,
+    loadUserRole,
+    saveUserRole,
+    loadTheme,
+    saveTheme,
+    loadThemeAccent,
+    saveThemeAccent,
+    getStorageDiagnostics,
+    clearAllUserData,
     clearAll
   };
 })();
