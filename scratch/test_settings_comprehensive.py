@@ -34,7 +34,7 @@ proc = subprocess.Popen([
     "--disable-gpu",
     "--no-first-run",
     "--no-default-browser-check",
-    "http://localhost:8085/index.html"
+    "http://localhost:8089/index.html"
 ])
 
 time.sleep(2.5)
@@ -127,7 +127,7 @@ try:
         "mobile": False
     })
 
-    cdp("Page.navigate", {"url": "http://localhost:8085/index.html"})
+    cdp("Page.navigate", {"url": "http://localhost:8089/index.html"})
     time.sleep(1.5)
 
     print("\n--- STEP 1: Verify Page Load & Default Greeting ---")
@@ -192,7 +192,7 @@ try:
 
     # Reload page to test full reload persistence
     print("\n--- STEP 4: Test Page Reload Persistence ---")
-    cdp("Page.navigate", {"url": "http://localhost:8085/index.html#settings"})
+    cdp("Page.navigate", {"url": "http://localhost:8089/index.html#settings"})
     time.sleep(1.5)
     reloaded_greeting = js_eval("document.getElementById('studentGreeting').textContent")
     reloaded_sidebar_name = js_eval("document.getElementById('sidebarUserName').textContent")

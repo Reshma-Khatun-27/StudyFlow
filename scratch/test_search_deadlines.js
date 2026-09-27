@@ -316,13 +316,23 @@ assert(csSearchSessOnly.counts.sessions >= 1, "Sessions count populated");
 // ============================================================================
 console.log("\nTest Suite 7: Deadline Alerts Rendering & Counter Badges");
 
-// Configure tasks to represent all 4 active states
+const relDate = (app && typeof app.getRelativeDate === "function") 
+  ? app.getRelativeDate 
+  : ((offset) => {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    });
+
 const activeTestTasks = [
-  { id: "at-od", title: "Overdue History Paper", dueDate: "2026-09-01", completed: false, priority: "high", subjectId: "subj-cs" },
-  { id: "at-td", title: "Due Today Biology Quiz", dueDate: app.getTaskDeadlineCategory({ dueDate: "2026-09-22" }).taskDueDate || "2026-09-22", completed: false, priority: "high", subjectId: "subj-cs" },
-  { id: "at-tm", title: "Due Tomorrow Chemistry Lab", dueDate: "2026-09-23", completed: false, priority: "medium", subjectId: "subj-ph" },
-  { id: "at-up", title: "Upcoming Final Exam", dueDate: "2026-09-30", completed: false, priority: "low", subjectId: "subj-ma" },
-  { id: "at-done", title: "Already Done Task", dueDate: "2026-09-01", completed: true, priority: "high", subjectId: "subj-cs" }
+  { id: "at-od", title: "Overdue History Paper", dueDate: relDate(-3), completed: false, priority: "high", subjectId: "subj-cs" },
+  { id: "at-td", title: "Due Today Biology Quiz", dueDate: relDate(0), completed: false, priority: "high", subjectId: "subj-cs" },
+  { id: "at-tm", title: "Due Tomorrow Chemistry Lab", dueDate: relDate(1), completed: false, priority: "medium", subjectId: "subj-ph" },
+  { id: "at-up", title: "Upcoming Final Exam", dueDate: relDate(5), completed: false, priority: "low", subjectId: "subj-ma" },
+  { id: "at-done", title: "Already Done Task", dueDate: relDate(-3), completed: true, priority: "high", subjectId: "subj-cs" }
 ];
 
 app.setTasks(activeTestTasks);

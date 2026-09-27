@@ -257,6 +257,7 @@ const DEFAULT_TASKS = [
     priority: "high",
     dueDate: getRelativeDate(0), // Today
     completed: true,
+    xpAwarded: true,
     createdAt: new Date().toISOString()
   },
   {
@@ -267,6 +268,7 @@ const DEFAULT_TASKS = [
     priority: "high",
     dueDate: getRelativeDate(0), // Today
     completed: true,
+    xpAwarded: true,
     createdAt: new Date().toISOString()
   },
   {
@@ -277,6 +279,7 @@ const DEFAULT_TASKS = [
     priority: "medium",
     dueDate: getRelativeDate(0), // Today
     completed: true,
+    xpAwarded: true,
     createdAt: new Date().toISOString()
   },
   {
@@ -424,6 +427,12 @@ let currentThemeAccent = (typeof StudyFlowStorage !== "undefined")
   ? StudyFlowStorage.loadThemeAccent("cs")
   : "cs";
 
+// Active tracking for Deadline Alerts & Global Search
+let currentDeadlinePopoverFilter = "all";
+let currentDashboardDeadlinesFilter = "all";
+let currentGlobalSearchCategory = "all";
+let currentSelectedSearchResultIndex = -1;
+
 // Early theme application to prevent flash of unstyled theme
 (function applyEarlyTheme() {
   try {
@@ -449,12 +458,11 @@ let currentThemeAccent = (typeof StudyFlowStorage !== "undefined")
 // ============================================================================
 // Initialization on DOM Load
 // ============================================================================
-if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", () => {
-    console.log("StudyFlow initialized with persistent LocalStorage support.");
+function initApp() {
+  console.log("StudyFlow initialized with persistent LocalStorage support.");
 
-    initCurrentDate();
-    initTimeGreeting();
+  initCurrentDate();
+  initTimeGreeting();
   initMobileSidebar();
   initNavigationSwitcher();
   initTaskCheckboxes();
@@ -469,7 +477,14 @@ if (typeof document !== "undefined") {
   initDeadlineAlertsFeature();
   initGlobalSearchFeature();
   initSettingsFeature();
-  });
+}
+
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+  } else if (document.readyState === "interactive" || document.readyState === "complete") {
+    initApp();
+  }
 }
 
 // ============================================================================
@@ -1220,6 +1235,14 @@ function renderTasks() {
   if (typeof renderDeadlineAlerts === "function") {
     renderDeadlineAlerts();
   }
+
+  if (typeof renderDashboardTodayTasks === "function") {
+    renderDashboardTodayTasks();
+  }
+
+  if (typeof updateDashboardOverallProgress === "function") {
+    updateDashboardOverallProgress();
+  }
 }
 
 /**
@@ -1233,11 +1256,17 @@ function handleToggleTaskComplete(taskId) {
 
   // Award +20 XP if newly completed and not previously awarded
   if (task.completed) {
-    const alreadyAwarded = Boolean(task.xpAwarded) || awardedTaskIds.includes(taskId);
+    const altId = taskId.includes("-")
+      ? taskId.replace("-", "")
+      : (taskId.startsWith("task") ? `task-${taskId.slice(4)}` : taskId);
+    const alreadyAwarded = Boolean(task.xpAwarded) || awardedTaskIds.includes(taskId) || awardedTaskIds.includes(altId);
     if (!alreadyAwarded) {
       task.xpAwarded = true;
       if (!awardedTaskIds.includes(taskId)) {
         awardedTaskIds.push(taskId);
+      }
+      if (!awardedTaskIds.includes(altId)) {
+        awardedTaskIds.push(altId);
       }
       awardXP(20, `Completed task: ${task.title}`);
     }
@@ -1678,6 +1707,10 @@ function renderSubjects() {
   if (typeof renderProgressAnalytics === "function") {
     renderProgressAnalytics();
   }
+
+  if (typeof updateDashboardOverallProgress === "function") {
+    updateDashboardOverallProgress();
+  }
 }
 
 /**
@@ -2039,34 +2072,130 @@ function initMobileSidebar() {
 }
 
 // ============================================================================
-// 7. Interactive Visual Checkboxes for Dashboard Sample Tasks
+// 7. Interactive Visual Checkboxes & Real-Time Dashboard Task Synchronization
 // ============================================================================
-function initTaskCheckboxes() {
-  const checkboxes = document.querySelectorAll(".tasks-list .task-checkbox");
 
-  checkboxes.forEach((checkbox, idx) => {
-    checkbox.addEventListener("change", (e) => {
-      const taskItem = e.target.closest(".task-item");
-      if (!taskItem) return;
+/**
+ * Dynamically updates the Dashboard Overall Progress metric card
+ */
+function updateDashboardOverallProgress() {
+  const card = document.getElementById("cardOverallProgress");
+  if (!card) return;
+  const numEl = card.querySelector(".metric-number");
+  const fillEl = card.querySelector(".metric-progress-fill");
+  const badgeEl = card.querySelector(".metric-trend-badge");
 
-      const taskId = checkbox.id || `task${idx + 1}`;
-
-      if (e.target.checked) {
-        taskItem.classList.add("completed");
-        if (!awardedTaskIds.includes(taskId)) {
-          awardedTaskIds.push(taskId);
-          const titleEl = taskItem.querySelector(".task-title");
-          const taskTitle = titleEl ? titleEl.textContent.trim() : "Dashboard Task";
-          awardXP(20, `Completed task: ${taskTitle}`);
-          recordStudyActivity("task_completed", { taskId, title: taskTitle });
-          handleDailyMissionProgress("tasks", 1);
-          handleDailyMissionProgress("pending_assignment", 1);
-        }
-      } else {
-        taskItem.classList.remove("completed");
-      }
-    });
+  const totalCount = (subjects || []).length;
+  let totalProgress = 0;
+  (subjects || []).forEach(s => {
+    totalProgress += Number(s.progress) || 0;
   });
+  const avg = totalCount > 0 ? Math.round(totalProgress / totalCount) : 0;
+  if (numEl) numEl.textContent = `${avg}%`;
+  if (fillEl) fillEl.style.width = `${avg}%`;
+  if (badgeEl) {
+    if (avg >= 70) {
+      badgeEl.className = "metric-trend-badge positive";
+      badgeEl.textContent = "On Track";
+    } else if (avg >= 40) {
+      badgeEl.className = "metric-trend-badge neutral";
+      badgeEl.textContent = "In Progress";
+    } else {
+      badgeEl.className = "metric-trend-badge neutral";
+      badgeEl.textContent = totalCount > 0 ? "Needs Focus" : "No Courses";
+    }
+  }
+}
+
+/**
+ * Dynamically renders Today's Tasks in the Dashboard panel (#panelTodayTasks)
+ */
+function renderDashboardTodayTasks() {
+  const panel = document.getElementById("panelTodayTasks");
+  if (!panel) return;
+  const badge = panel.querySelector(".panel-counter-badge");
+  const tasksList = panel.querySelector(".tasks-list");
+  if (!tasksList) return;
+
+  const todayStr = getRelativeDate(0);
+  const taskList = Array.isArray(tasks) ? tasks : [];
+
+  let todayTasks = taskList.filter(t => t.dueDate === todayStr);
+  if (todayTasks.length === 0 && taskList.length > 0) {
+    todayTasks = taskList.slice(0, 5);
+  }
+
+  const completedCount = todayTasks.filter(t => t.completed).length;
+  if (badge) {
+    badge.textContent = `${completedCount} of ${todayTasks.length} done`;
+  }
+
+  if (todayTasks.length === 0) {
+    tasksList.innerHTML = `
+      <div class="search-empty-state" style="padding: 2rem 1rem;">
+        <div class="search-empty-icon">📝</div>
+        <div class="search-empty-title">No tasks scheduled</div>
+        <div class="search-empty-desc">You're all caught up for today!</div>
+      </div>
+    `;
+    return;
+  }
+
+  tasksList.innerHTML = todayTasks.map((task) => {
+    const safeId = escapeHtml(task.id);
+    const safeTitle = escapeHtml(task.title);
+    const subj = (subjects || []).find(s => s.id === task.subjectId) || { code: "ACAD", color: "cs" };
+    const priority = task.priority || "medium";
+    const priorityLabel = priority.charAt(0).toUpperCase() + priority.slice(1);
+    const isCompleted = Boolean(task.completed);
+
+    return `
+      <div class="task-item ${isCompleted ? 'completed' : ''}" data-task-id="${safeId}">
+        <div class="task-checkbox-wrap">
+          <input type="checkbox" 
+                 class="task-checkbox dashboard-task-chk" 
+                 id="dash-chk-${safeId}" 
+                 data-id="${safeId}" 
+                 ${isCompleted ? 'checked' : ''} 
+                 aria-label="Mark task ${safeTitle} as done">
+        </div>
+        <div class="task-details">
+          <p class="task-title" data-nav-task="${safeId}" style="cursor: pointer;" title="Click to view task">${safeTitle}</p>
+          <div class="task-meta-row">
+            <span class="subject-badge ${escapeHtml(subj.color)}">${escapeHtml(subj.code)}</span>
+            <span class="priority-tag ${escapeHtml(priority)}">${escapeHtml(priorityLabel)} Priority</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function initTaskCheckboxes() {
+  const panel = document.getElementById("panelTodayTasks");
+  if (!panel) return;
+  const tasksList = panel.querySelector(".tasks-list");
+  if (!tasksList) return;
+
+  tasksList.addEventListener("change", (e) => {
+    const chk = e.target.closest(".dashboard-task-chk, .task-checkbox");
+    if (!chk) return;
+    const taskId = chk.getAttribute("data-id") || chk.id;
+    if (taskId) {
+      handleToggleTaskComplete(taskId);
+    }
+  });
+
+  tasksList.addEventListener("click", (e) => {
+    const titleEl = e.target.closest("[data-nav-task]");
+    if (titleEl) {
+      const taskId = titleEl.getAttribute("data-nav-task");
+      if (taskId) navigateToTaskItem(taskId);
+    }
+  });
+
+  renderDashboardTodayTasks();
+  updateDashboardOverallProgress();
 }
 
 // ============================================================================
@@ -2556,6 +2685,16 @@ function clearSessionFormErrors() {
 }
 
 /**
+ * Sets an input error state and displays the validation message
+ */
+function showFieldError(inputId, errorId, message) {
+  const inputEl = document.getElementById(inputId);
+  const errorEl = document.getElementById(errorId);
+  if (inputEl) inputEl.classList.add("input-error");
+  if (errorEl) errorEl.textContent = message;
+}
+
+/**
  * Handle Study Session Form Save with Strict Validation and LocalStorage Save
  */
 function handleSaveSession(e) {
@@ -2973,6 +3112,8 @@ function skipTimer() {
  * Switch timer mode (Focus, Short Break, Long Break)
  */
 function switchTimerMode(newMode) {
+  if (newMode === "short_break") newMode = "break";
+  if (newMode === "long_break") newMode = "long-break";
   if (!TIMER_DURATIONS[newMode]) return;
 
   pauseTimer();
@@ -4483,11 +4624,6 @@ function renderFocusSubjectBreakdown() {
 // Stage 12: Global Search & Deadline Alerts Implementation
 // ============================================================================
 
-let currentDeadlinePopoverFilter = "all";
-let currentDashboardDeadlinesFilter = "all";
-let currentGlobalSearchCategory = "all";
-let currentSelectedSearchResultIndex = -1;
-
 /**
  * Initializes the Deadline Alerts system (Bell, Popover, and Dashboard Panel)
  */
@@ -4645,7 +4781,22 @@ function toggleDeadlinePopover(show) {
  */
 function navigateToTaskItem(taskId) {
   if (!taskId) return;
+  // Reset task manager filters so the target task is guaranteed to be rendered
+  taskFilters.search = "";
+  taskFilters.subject = "all";
+  taskFilters.priority = "all";
+  taskFilters.status = "all";
+  const searchInput = document.getElementById("taskSearchInput");
+  if (searchInput) searchInput.value = "";
+  const filterSubj = document.getElementById("taskFilterSubject");
+  if (filterSubj) filterSubj.value = "all";
+  const filterPrio = document.getElementById("taskFilterPriority");
+  if (filterPrio) filterPrio.value = "all";
+  const filterStat = document.getElementById("taskFilterStatus");
+  if (filterStat) filterStat.value = "all";
+
   switchView("tasks");
+  renderTasks();
   setTimeout(() => {
     const item = document.querySelector(`.task-manager-item[data-id="${taskId}"]`);
     if (item) {
@@ -5067,14 +5218,24 @@ function navigateToSubjectItem(subjectId) {
 function navigateToSessionItem(sessionId) {
   if (!sessionId) return;
   switchView("planner");
+  const session = (sessions || []).find(s => s.id === sessionId);
+  if (session && session.date) {
+    const todayMonday = getMondayOfWeek(new Date(), 0);
+    const todayMondayStr = formatISODate(todayMonday);
+    const daysDiff = (typeof StudyFlowStorage !== "undefined" && typeof StudyFlowStorage.getDaysBetween === "function")
+      ? StudyFlowStorage.getDaysBetween(todayMondayStr, session.date)
+      : Math.round((new Date(session.date) - todayMonday) / (86400000));
+    currentWeekOffset = Math.floor(daysDiff / 7);
+    renderWeeklyPlanner();
+  }
   setTimeout(() => {
-    const sessEl = document.querySelector(`.calendar-session-item[data-id="${sessionId}"], .session-list-item[data-id="${sessionId}"]`);
+    const sessEl = document.querySelector(`.planner-session-card[data-session-id="${sessionId}"], [data-session-id="${sessionId}"], [data-id="${sessionId}"]`);
     if (sessEl) {
       sessEl.scrollIntoView({ behavior: "smooth", block: "center" });
       sessEl.classList.add("highlight-pulse");
       setTimeout(() => sessEl.classList.remove("highlight-pulse"), 2500);
     }
-  }, 100);
+  }, 120);
 }
 
 /**
@@ -5650,6 +5811,12 @@ function executeClearAllData() {
   updateDashboardGamificationDisplay();
   updateDashboardStreakDisplay();
   renderDailyMissionCard();
+  if (typeof renderDashboardTodayTasks === "function") {
+    renderDashboardTodayTasks();
+  }
+  if (typeof updateDashboardOverallProgress === "function") {
+    updateDashboardOverallProgress();
+  }
 
   if (typeof renderDeadlineAlerts === "function") {
     renderDeadlineAlerts();
@@ -5686,7 +5853,7 @@ function executeResetApplication() {
   userLevel = 3;
   currentXp = 820;
   totalXp = 2820;
-  awardedTaskIds = ["task1", "task2", "task3"];
+  awardedTaskIds = ["task-1", "task-2", "task-3", "task1", "task2", "task3"];
   streakData = {
     currentStreak: 3,
     longestStreak: 5,
@@ -5734,6 +5901,12 @@ function executeResetApplication() {
   updateDashboardGamificationDisplay();
   updateDashboardStreakDisplay();
   renderDailyMissionCard();
+  if (typeof renderDashboardTodayTasks === "function") {
+    renderDashboardTodayTasks();
+  }
+  if (typeof updateDashboardOverallProgress === "function") {
+    updateDashboardOverallProgress();
+  }
 
   if (typeof renderDeadlineAlerts === "function") {
     renderDeadlineAlerts();
@@ -5953,6 +6126,7 @@ if (typeof window !== "undefined") {
   window.initDeadlineAlertsFeature = initDeadlineAlertsFeature;
   window.toggleDeadlinePopover = toggleDeadlinePopover;
   window.initGlobalSearchFeature = initGlobalSearchFeature;
+  window.triggerGlobalSearch = triggerGlobalSearch;
   window.performGlobalSearch = performGlobalSearch;
   window.renderGlobalSearchResults = renderGlobalSearchResults;
   window.highlightSearchMatch = highlightSearchMatch;
@@ -6017,6 +6191,7 @@ if (typeof module !== "undefined" && module.exports) {
     initDeadlineAlertsFeature,
     toggleDeadlinePopover,
     initGlobalSearchFeature,
+    triggerGlobalSearch,
     performGlobalSearch,
     renderGlobalSearchResults,
     highlightSearchMatch,
@@ -6037,6 +6212,7 @@ if (typeof module !== "undefined" && module.exports) {
     closeResetAppModal,
     executeClearAllData,
     executeResetApplication,
+    getRelativeDate,
     getCurrentUserName: () => currentUserName,
     getCurrentTheme: () => currentTheme
   };

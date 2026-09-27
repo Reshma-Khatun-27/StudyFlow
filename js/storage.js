@@ -350,7 +350,7 @@ const StudyFlowStorage = (() => {
       currentXp: 820,
       totalXp: 2820,
       xpPerLevel: 1000,
-      awardedTaskIds: ["task1", "task2", "task3"]
+      awardedTaskIds: ["task-1", "task-2", "task-3", "task1", "task2", "task3"]
     };
 
     if (!isAvailable()) {
@@ -1153,7 +1153,7 @@ const StudyFlowStorage = (() => {
       window.localStorage.setItem(KEYS.STREAK, JSON.stringify({
         currentStreak: 0,
         longestStreak: 0,
-        studyDates: [],
+        studyDays: [],
         totalStudyDays: 0,
         lastStudyDate: null
       }));

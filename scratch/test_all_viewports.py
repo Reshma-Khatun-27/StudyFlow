@@ -28,7 +28,7 @@ proc = subprocess.Popen([
     "--disable-gpu",
     "--no-first-run",
     "--no-default-browser-check",
-    "http://localhost:8080/index.html"
+    "http://localhost:8089/index.html"
 ])
 
 time.sleep(2.5)
