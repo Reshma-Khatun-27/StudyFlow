@@ -1,10 +1,11 @@
 /**
  * StudyFlow — Smart Student Dashboard
- * Storage Utility Module (js/storage.js)
+ * Persistent Storage Engine (js/storage.js)
  *
- * Provides a clean, resilient, and fault-tolerant abstraction
- * over browser LocalStorage for persisting Subjects, Tasks, and
- * completed states across page refreshes.
+ * Provides a resilient, type-safe abstraction over browser LocalStorage.
+ * Manages client-side persistence for Subjects, Coursework Tasks, Weekly Study Planner Sessions,
+ * Pomodoro Focus Timer State & Logs, Gamification & XP Progression, Habit Streaks,
+ * Daily Missions, Student Profile Identity, and Theme Preferences.
  */
 
 const StudyFlowStorage = (() => {

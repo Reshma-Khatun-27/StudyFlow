@@ -1,16 +1,21 @@
 /**
  * StudyFlow — Smart Student Dashboard
- * JavaScript File (js/app.js)
+ * Application Architecture & UI Controller (js/app.js)
  *
- * Stage 5: Persistent LocalStorage Integration
- * - Persistent Subjects and Tasks storage via StudyFlowStorage
- * - Real-time state preservation on Add, Edit, Delete, and Completion Toggle
- * - Safe fallback to defaults when LocalStorage is empty or corrupted
- * - Task Manager with visual states: Pending, Completed, Overdue, Due Today, Upcoming
- * - Multi-criteria filters: Search, Priority, Status, Subject
- * - View routing: Dashboard <-> Subjects <-> Tasks
- * - Strict client-side validation
- * - Dynamic date & greeting
+ * Core Modules & Systems:
+ * 1.  View Routing & Navigation (Dashboard, Subjects, Tasks, Planner, Timer, Progress, Settings)
+ * 2.  Task Manager (CRUD, Urgency Classification, Dynamic Multi-Filter, Instant Toggles)
+ * 3.  Subjects Management (CRUD, Hours Tracking, Progress Math, Linked Tasks)
+ * 4.  Weekly Study Planner (Monday–Sunday Timetable, Week Navigation, Session Scheduling)
+ * 5.  Focus Timer (Pomodoro Engine, Audio Synthesis, Course Linking, State Recovery)
+ * 6.  Gamification & XP Engine (Levels, XP Progression, Duplicate Protection, Audio/Toasts)
+ * 7.  Study Streak System (Daily Study Activity Deduplication, Longest Streak Tracking)
+ * 8.  Today's Mission & Daily Quests (Rotating Objectives, Midnight Rollover, XP Bonuses)
+ * 9.  Progress & Analytics Engine (Scalable SVG Bar Chart, Consistency Strip, Mastery Breakdowns)
+ * 10. Global Search Command Palette (Ctrl+K, Omni-Search Across Tasks/Subjects/Sessions)
+ * 11. Smart Deadline Alerts Hub (Popover & Panel, Urgency Tiers, Instant Completion)
+ * 12. Settings & Preferences (Student Profile, Dark/Light Themes, Accent Palettes, Data Reset)
+ * 13. Persistent Storage Sync (Bi-directional Synchronization with StudyFlowStorage)
  */
 
 // ============================================================================
@@ -4621,7 +4626,7 @@ function renderFocusSubjectBreakdown() {
 }
 
 // ============================================================================
-// Stage 12: Global Search & Deadline Alerts Implementation
+// 13. Global Search & Smart Deadline Alerts System
 // ============================================================================
 
 /**
@@ -6120,7 +6125,7 @@ if (typeof window !== "undefined") {
   window.renderWeeklyStudyHoursChart = renderWeeklyStudyHoursChart;
   window.renderSubjectProgressList = renderSubjectProgressList;
   window.renderWeeklyStreakTracker = renderWeeklyStreakTracker;
-  // Stage 12 Additions:
+  // Global Search & Deadline Alerts:
   window.getTaskDeadlineCategory = getTaskDeadlineCategory;
   window.renderDeadlineAlerts = renderDeadlineAlerts;
   window.initDeadlineAlertsFeature = initDeadlineAlertsFeature;
@@ -6132,7 +6137,7 @@ if (typeof window !== "undefined") {
   window.highlightSearchMatch = highlightSearchMatch;
   window.openGlobalSearchModal = openGlobalSearchModal;
   window.closeGlobalSearchModal = closeGlobalSearchModal;
-  // Stage 13 Additions (Settings):
+  // Settings & Preferences:
   window.initSettingsFeature = initSettingsFeature;
   window.renderSettingsPage = renderSettingsPage;
   window.updateUserIdentityUI = updateUserIdentityUI;
@@ -6185,7 +6190,7 @@ if (typeof module !== "undefined" && module.exports) {
     setTimerLogs: (logs) => { timerLogs = logs; },
     getTotalStudyHours: () => totalStudyHours,
     setTotalStudyHours: (h) => { totalStudyHours = h; },
-    // Stage 12 Additions:
+    // Global Search & Deadline Alerts:
     getTaskDeadlineCategory,
     renderDeadlineAlerts,
     initDeadlineAlertsFeature,
@@ -6198,7 +6203,7 @@ if (typeof module !== "undefined" && module.exports) {
     openGlobalSearchModal,
     closeGlobalSearchModal,
     formatDueDate,
-    // Stage 13 Additions (Settings):
+    // Settings & Preferences:
     initSettingsFeature,
     renderSettingsPage,
     updateUserIdentityUI,
