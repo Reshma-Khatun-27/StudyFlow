@@ -457,4 +457,3 @@ This project is open-source and licensed under the **MIT License**. Feel free to
 - **GitHub**: [@Reshma-Khatun-27](https://github.com/Reshma-Khatun-27)
 - **Project Repository**: [StudyFlow on GitHub](https://github.com/Reshma-Khatun-27/StudyFlow)
 
-*If StudyFlow helps you stay organized and ace your courses, please consider giving the repository a ⭐️ on GitHub!*
